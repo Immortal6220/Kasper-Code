@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kasper Code</title>
+<style>
+  :root {
+    --bg: #1B1B1E;
+    --sidebar: #141416;
+    --surface: #232327;
+    --surface-hover: #2B2B30;
+    --border: #323238;
+    --rule: #3E3E46;
+    --accent: #D97757;
+    --accent-soft: rgba(217, 119, 87, 0.14);
+    --cyan: #4EE2FF;
+    --gold: #F5A623;
+    --pink: #FF5CA8;
+    --text: #ECECEF;
+    --text-dim: #9A9AA4;
+    --text-muted: #666670;
+    --code-bg: #131315;
+    --danger: #F26464;
+    --ok: #5BD68D;
+    --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  }
+
+  body.theme-matrix {
+    --bg: #0C100D; --sidebar: #080B09; --surface: #121A14; --surface-hover: #18241B;
+    --border: #1F3324; --rule: #28422E; --accent: #39FF88; --accent-soft: rgba(57, 255, 136, 0.13);
+    --cyan: #72FFBA; --gold: #C8FF57; --code-bg: #070A08;
+  }
+
+  body.theme-dracula {
+    --bg: #191824; --sidebar: #13121C; --surface: #222030; --surface-hover: #2B293D;
+    --border: #36334D; --rule: #444061; --accent: #BD93F9; --accent-soft: rgba(189, 147, 249, 0.15);
+    --cyan: #8BE9FD; --gold: #FFB86C; --pink: #FF79C6; --code-bg: #111019;
+  }
+
+  body.theme-oled {
+    --bg: #000000; --sidebar: #060607; --surface: #0F0F12; --surface-hover: #17171C;
+    --border: #222228; --rule: #2E2E36; --accent: #D97757; --code-bg: #08080A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font-mono);
+    height: 100vh; display: flex; overflow: hidden; font-size: 13.5px; -webkit-font-smoothing: antialiased;
+  }
+
+  .pixel-img { image-rendering: pixelated; image-rendering: crisp-edges; user-select: none; display: block; transition: filter 0.25s ease, opacity 0.3s ease; }
+  .mascot-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+  .mascot-glasses, .mascot-zzz { position: absolute; pointer-events: none; display: none; }
+  .mascot-wrap.coding .mascot-glasses {
+    display: block; top: 23px; right: 6px; width: 24px; height: 9px;
+    border: 2px solid #111; background: rgba(78, 226, 255, 0.32); box-shadow: -5px 0 0 #111;
+  }
+  .mascot-wrap.pcwork .pixel-img { filter: drop-shadow(0 0 8px rgba(255, 214, 68, 0.75)); }
+  .mascot-wrap.error .pixel-img { filter: hue-rotate(-45deg) saturate(1.4); }
+  .mascot-wrap.sleep .pixel-img { opacity: 0.65; transform: translateY(2px); }
+  .mascot-wrap.sleep .mascot-zzz {
+    display: block; top: -6px; right: -4px; font-size: 11px; font-weight: 700;
+    color: var(--cyan); animation: zzzFloat 1.8s infinite ease-in-out;
+  }
+  @keyframes zzzFloat { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-4px); opacity: 1; } }
+
+  .sidebar {
+    width: 248px; background: var(--sidebar); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.18s ease;
+  }
+  .sidebar.collapsed { width: 0; border-right: none; overflow: hidden; }
+  .side-top { padding: 12px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
+  .new-chat-btn {
+    flex: 1; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
+    border-radius: 6px; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 7px;
+  }
+  .new-chat-btn span { color: var(--accent); font-weight: 700; }
+  .new-chat-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  .search-wrap { padding: 8px 12px 4px; }
+  .search-input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 9px; border-radius: 5px; font-family: var(--font-mono); font-size: 11.5px;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+
+  .chat-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
+  .chat-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
+    margin-bottom: 3px; border-radius: 6px; cursor: pointer; color: var(--text-dim);
+    border: 1px solid transparent; gap: 6px;
+  }
+  .chat-item:hover { background: var(--surface); color: var(--text); }
+  .chat-item.active { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .chat-item.active::before { content: "›"; color: var(--accent); font-weight: 700; }
+  .chat-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; flex: 1; }
+  .del-chat {
+    background: none; border: none; color: var(--text-muted); cursor: pointer;
+    font-family: var(--font-mono); font-size: 13px; padding: 0 4px; opacity: 0;
+  }
+  .chat-item:hover .del-chat { opacity: 1; }
+  .del-chat:hover { color: var(--danger); }
+
+  .side-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .api-manage-btn {
+    width: 100%; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; font-family: var(--font-mono); font-size: 11.5px;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  }
+  .api-manage-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .status-dot.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .status-dot.no { background: var(--danger); }
+
+  .workspace { flex: 1; display: flex; min-width: 0; height: 100vh; overflow: hidden; }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 380px; background: var(--bg); }
+
+  .canvas-panel {
+    width: 0; border-left: 0 solid var(--border); background: var(--sidebar);
+    display: flex; flex-direction: column; overflow: hidden; transition: width 0.2s ease;
+  }
+  .canvas-panel.open { width: 46%; min-width: 360px; border-left: 1px solid var(--border); }
+  .canvas-head {
+    height: 44px; padding: 0 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .canvas-title { font-size: 12px; font-weight: 700; color: var(--cyan); }
+  .canvas-frame { flex: 1; width: 100%; border: none; background: #101014; }
+
+  .topbar {
+    min-height: 44px; border-bottom: 1px solid var(--border); padding: 5px 12px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 8px; background: var(--sidebar);
+  }
+  .top-left, .top-right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .term-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    padding: 4px 8px; border-radius: 5px; font-family: var(--font-mono); font-size: 11.5px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .term-btn:hover { border-color: var(--accent); color: var(--text); }
+  .term-btn.hidden { display: none; }
+
+  .pill-switch {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 4px 8px; border-radius: 5px; font-family: var(--font-mono); font-size: 11px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pill-switch.hidden { display: none; }
+  .pill-switch.code-mode { border-color: var(--cyan); color: var(--cyan); background: rgba(78, 226, 255, 0.08); }
+  .pill-switch.everyday-mode { border-color: var(--ok); color: var(--ok); background: rgba(91, 214, 141, 0.08); }
+  .pill-switch.battle-on { border-color: var(--pink); color: var(--pink); background: rgba(255, 92, 168, 0.14); font-weight: 700; }
+  .pill-switch.swarm-on { border-color: var(--gold); color: var(--gold); background: rgba(245, 166, 35, 0.14); font-weight: 700; }
+
+  .term-select {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 5px; font-family: var(--font-mono); font-size: 11.5px;
+    cursor: pointer; max-width: 210px;
+  }
+  .pill-tag { color: var(--accent); font-size: 11px; font-weight: 700; }
+
+  .terminal-scroll {
+    flex: 1; overflow-y: auto; padding: 18px 24px 24px;
+    display: flex; flex-direction: column; gap: 15px;
+  }
+
+  .cli-banner {
+    display: flex; align-items: center; gap: 15px; padding: 4px 2px 8px;
+    max-width: 960px; width: 100%; margin: 0 auto;
+  }
+  .cli-banner-info { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+  .cli-title-row { display: flex; align-items: baseline; gap: 8px; }
+  .cli-name { font-weight: 700; font-size: 14.5px; color: #F4F4F6; }
+  .cli-ver { font-size: 12px; color: var(--text-dim); }
+  .cli-sub { font-size: 12px; color: var(--text-dim); }
+  .cli-sub .hl { color: var(--cyan); }
+  .cli-cwd { font-size: 11.5px; color: var(--text-muted); }
+
+  .entry { max-width: 960px; width: 100%; margin: 0 auto; line-height: 1.62; }
+  .user-entry { background: rgba(255, 255, 255, 0.035); border-radius: 4px; padding: 8px 12px; }
+  .user-line { display: flex; align-items: flex-start; gap: 9px; }
+  .user-chevron { color: var(--text-dim); font-weight: 700; user-select: none; }
+  .user-text { white-space: pre-wrap; word-break: break-word; color: #F3F3F5; flex: 1; }
+  .entry-images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; padding-left: 18px; }
+  .entry-images img { max-height: 170px; max-width: 260px; border-radius: 5px; border: 1px solid var(--border); cursor: zoom-in; }
+
+  .assistant-entry { padding-left: 2px; }
+  .assistant-row { display: flex; align-items: flex-start; gap: 10px; }
+  .bullet-dot { color: var(--accent); font-size: 12px; line-height: 22px; user-select: none; flex-shrink: 0; }
+  .bullet-dot.pulse { animation: pulseDot 0.9s infinite alternate; }
+  @keyframes pulseDot { from { opacity: 0.35; color: var(--accent); } to { opacity: 1; color: var(--cyan); } }
+  .assistant-content { flex: 1; min-width: 0; word-break: break-word; }
+  .md-body { color: var(--text); }
+  .md-body p { margin-bottom: 8px; }
+  .md-body p:last-child { margin-bottom: 0; }
+  .md-body ul, .md-body ol { margin: 6px 0 8px 20px; }
+  .md-body li { margin-bottom: 3px; }
+  .md-body a.ext-link { color: var(--cyan); text-decoration: underline; cursor: pointer; }
+  .md-body strong { color: #FFFFFF; font-weight: 700; }
+  .md-body em { color: #D4D4DC; }
+  .md-body code {
+    background: var(--surface); border: 1px solid var(--border); padding: 1px 5px;
+    border-radius: 4px; color: var(--accent); font-size: 12.5px;
+  }
+  .md-body table { border-collapse: collapse; margin: 8px 0; font-size: 12px; width: 100%; }
+  .md-body th, .md-body td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+  .md-body th { background: var(--surface); color: var(--cyan); }
+
+  .code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; margin: 10px 0; overflow: hidden; }
+  .code-head {
+    background: var(--sidebar); padding: 5px 12px; font-size: 11px; color: var(--text-dim);
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
+  }
+  .code-head-btns { display: flex; gap: 6px; align-items: center; }
+  .copy-btn, .run-code-btn, .canvas-code-btn {
+    background: none; border: 1px solid transparent; color: var(--accent); cursor: pointer;
+    font-family: var(--font-mono); font-size: 11px; padding: 1px 7px; border-radius: 4px;
+  }
+  .run-code-btn { color: var(--ok); border-color: rgba(91, 214, 141, 0.3); }
+  .run-code-btn:hover { background: rgba(91, 214, 141, 0.14); border-color: var(--ok); }
+  .canvas-code-btn { color: var(--cyan); border-color: rgba(78, 226, 255, 0.3); }
+  .canvas-code-btn:hover { background: rgba(78, 226, 255, 0.14); border-color: var(--cyan); }
+  .copy-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .code-block pre { padding: 12px 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; color: #E4E4EA; }
+  .code-run-output { border-top: 1px dashed var(--border); background: #0B0B0D; padding: 8px 12px; font-size: 12px; color: var(--ok); white-space: pre-wrap; }
+  .code-run-output.err { color: var(--danger); }
+
+  .battle-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .battle-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255, 92, 168, 0.09); border: 1px solid rgba(255, 92, 168, 0.35);
+    border-radius: 6px; padding: 7px 12px; font-size: 12px; color: var(--pink); font-weight: 700;
+  }
+  .fighters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+  .fighter-card {
+    background: var(--sidebar); border: 1px solid var(--border); border-radius: 6px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .fighter-card.winner { border-color: var(--gold); box-shadow: 0 0 12px rgba(245, 166, 35, 0.14); }
+  .fighter-head {
+    background: var(--surface); padding: 7px 10px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px;
+  }
+  .fighter-name { font-weight: 700; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fighter-meta { font-size: 10.5px; color: var(--text-dim); white-space: nowrap; }
+  .fighter-body { padding: 10px 12px; font-size: 12.5px; max-height: 360px; overflow-y: auto; flex: 1; }
+  .fighter-foot {
+    padding: 6px 10px; border-top: 1px solid var(--border); display: flex;
+    justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.15);
+  }
+  .pick-winner-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 4px; padding: 2px 8px; font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+  }
+  .fighter-card.winner .pick-winner-btn {
+    background: rgba(245, 166, 35, 0.18); border-color: var(--gold); color: var(--gold); font-weight: 700;
+  }
+  .judge-box {
+    background: var(--surface); border: 1px solid var(--gold); border-left: 3px solid var(--gold);
+    border-radius: 6px; padding: 11px 14px;
+  }
+  .judge-head { color: var(--gold); font-weight: 700; font-size: 12.5px; margin-bottom: 7px; }
+
+  .tool-card {
+    background: var(--sidebar); border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+    border-radius: 5px; padding: 9px 12px; margin: 8px 0;
+  }
+  .tool-card.ask { border-left-color: var(--gold); }
+  .tool-card.err { border-left-color: var(--danger); }
+  .tool-card.ok { border-left-color: var(--ok); }
+  .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+  .tool-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #F4F4F6; }
+  .tool-actions-right { display: flex; align-items: center; gap: 6px; }
+  .tool-badge { font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--surface); color: var(--text-dim); }
+  .tool-badge.ok { color: var(--ok); }
+  .tool-badge.err { color: var(--danger); }
+  .tool-badge.ask { color: var(--gold); }
+  .btn-rollback {
+    background: rgba(245, 166, 35, 0.14); border: 1px solid var(--gold); color: var(--gold);
+    border-radius: 4px; padding: 1px 8px; font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+  }
+  .btn-rollback:hover { background: var(--gold); color: #141416; font-weight: 700; }
+  .btn-rollback:disabled { opacity: 0.5; cursor: default; }
+  .tool-cmd {
+    margin-top: 6px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+    padding: 7px 10px; font-size: 12px; color: var(--cyan); white-space: pre-wrap; word-break: break-all;
+    max-height: 220px; overflow-y: auto;
+  }
+  .tool-shot-preview { margin-top: 8px; max-height: 160px; border-radius: 4px; border: 1px solid var(--border); cursor: zoom-in; display: block; }
+  .perm-prompt {
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .perm-q { color: var(--gold); font-size: 12px; font-weight: 600; }
+  .perm-btns { display: flex; gap: 8px; }
+  .btn-allow {
+    background: var(--ok); color: #101812; border: none; border-radius: 4px;
+    padding: 4px 11px; font-family: var(--font-mono); font-weight: 700; font-size: 11.5px; cursor: pointer;
+  }
+  .btn-deny {
+    background: rgba(242, 100, 100, 0.16); color: var(--danger); border: 1px solid var(--danger);
+    border-radius: 4px; padding: 4px 11px; font-family: var(--font-mono); font-weight: 700; font-size: 11.5px; cursor: pointer;
+  }
+  details.tool-out { margin-top: 7px; font-size: 11.5px; color: var(--text-dim); }
+  details.tool-out summary { cursor: pointer; user-select: none; }
+  details.tool-out pre {
+    margin-top: 5px; background: var(--code-bg); padding: 8px 10px; border-radius: 4px;
+    white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; color: #C8C8D0;
+  }
+
+  details.thinking-box {
+    background: var(--sidebar); border-left: 2px solid var(--border); padding: 6px 12px;
+    margin-bottom: 10px; font-size: 12px; color: var(--text-dim);
+  }
+  details.thinking-box summary { cursor: pointer; color: var(--gold); user-select: none; }
+  details.thinking-box pre {
+    margin-top: 7px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 11.5px; color: #888894;
+  }
+
+  .cooked-line { margin-top: 6px; padding-left: 19px; font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+  .cooked-star { color: var(--accent); }
+  .error-banner {
+    border-left: 3px solid var(--danger); background: rgba(242, 100, 100, 0.08);
+    color: #FF9494; padding: 8px 12px; border-radius: 0 5px 5px 0; font-size: 12.5px; white-space: pre-wrap;
+  }
+
+  .prompt-dock { padding: 6px 24px 14px; background: var(--bg); position: relative; }
+  .macro-bar { max-width: 960px; margin: 0 auto 7px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .macro-bar.hidden { display: none; }
+  .macro-chip {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 4px; padding: 3px 9px; font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+  }
+  .macro-chip:hover { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+
+  .slash-popup {
+    max-width: 960px; margin: 0 auto 6px; background: var(--sidebar); border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden; display: none;
+  }
+  .slash-popup.open { display: block; }
+  .slash-item {
+    padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; font-size: 12px; border-bottom: 1px solid var(--border);
+  }
+  .slash-item:last-child { border-bottom: none; }
+  .slash-item.selected, .slash-item:hover { background: var(--surface-hover); }
+  .slash-cmd { color: var(--cyan); font-weight: 700; }
+  .slash-desc { color: var(--text-dim); font-size: 11.5px; }
+
+  .prompt-frame {
+    max-width: 960px; margin: 0 auto; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    padding: 9px 2px;
+  }
+  .pending-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pending-strip:empty { display: none; }
+  .thumb-card { position: relative; width: 58px; height: 58px; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
+  .thumb-card img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-remove {
+    position: absolute; top: 2px; right: 2px; width: 17px; height: 17px; border: none; border-radius: 3px;
+    background: rgba(15, 15, 18, 0.88); color: #fff; font-size: 11px; cursor: pointer;
+  }
+
+  .prompt-row { display: flex; align-items: flex-end; gap: 10px; }
+  .prompt-cursor { color: var(--text-dim); font-weight: 700; font-size: 15px; line-height: 23px; user-select: none; }
+  textarea#promptInput {
+    flex: 1; background: transparent; border: none; color: #F4F4F6;
+    font-family: var(--font-mono); font-size: 13.5px; line-height: 1.5; resize: none; max-height: 190px; min-height: 23px;
+  }
+  textarea#promptInput:focus { outline: none; }
+
+  .dock-actions { display: flex; align-items: center; gap: 6px; }
+  .img-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 4px; padding: 4px 8px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer;
+  }
+  .run-btn {
+    background: var(--accent); color: #141416; border: none; border-radius: 4px;
+    padding: 5px 12px; font-family: var(--font-mono); font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .run-btn.stop { background: var(--danger); color: #fff; }
+
+  .mode-bar {
+    max-width: 960px; margin: 7px auto 0; display: flex; justify-content: space-between;
+    align-items: center; font-size: 12px; gap: 10px;
+  }
+  .mode-toggle { cursor: pointer; user-select: none; font-weight: 600; }
+  .mode-toggle.ask { color: var(--gold); }
+  .mode-toggle.full { color: var(--pink); }
+  .mode-toggle.chat { color: var(--cyan); }
+  .mode-toggle:hover { text-decoration: underline; }
+  .shortcut-hint { color: var(--text-muted); font-size: 11px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none;
+    align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--sidebar); border: 1px solid var(--border); border-radius: 8px;
+    width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-head h3 { font-size: 13.5px; color: var(--accent); }
+  .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .provider-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .prov-tab {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    padding: 5px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer;
+  }
+  .prov-tab.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group label { font-size: 11.5px; color: var(--text-dim); }
+  .field-input, .field-textarea, .field-select {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 5px; font-family: var(--font-mono); font-size: 12px;
+  }
+  .field-textarea { min-height: 90px; resize: vertical; }
+
+  .settings-pane { display: none; flex-direction: column; gap: 8px; }
+  .settings-pane.active { display: flex; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px;
+  }
+  .toggle-row:hover { border-color: var(--cyan); }
+  .toggle-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .toggle-title-row { display: flex; align-items: center; gap: 7px; }
+  .toggle-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .help-badge {
+    display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--cyan); font-size: 10.5px; font-weight: 700; cursor: help;
+  }
+  .toggle-short { font-size: 11px; color: var(--text-dim); }
+
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 22px; transition: 0.2s;
+  }
+  .slider::before {
+    content: ""; position: absolute; height: 14px; width: 14px; left: 3px; bottom: 3px;
+    background: var(--text-dim); border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--accent-soft); border-color: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(18px); background: var(--accent); }
+
+  .sub-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .fighters-checklist { max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .fighter-chk-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; cursor: pointer; }
+
+  .rich-tooltip {
+    position: fixed; z-index: 999; max-width: 350px; background: #101014;
+    border: 1px solid var(--cyan); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
+    border-radius: 6px; padding: 10px 12px; pointer-events: none; display: none;
+    font-size: 11.5px; line-height: 1.48; color: var(--text);
+  }
+  .rich-tooltip.visible { display: block; }
+  .rich-tooltip-head { color: var(--cyan); font-weight: 700; margin-bottom: 4px; font-size: 12px; }
+  .rich-tooltip-body { color: #D2D2DC; }
+
+  .modal-foot {
+    padding: 11px 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .btn-danger {
+    background: rgba(242, 100, 100, 0.14); border: 1px solid var(--danger); color: var(--danger);
+    padding: 6px 11px; border-radius: 5px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--accent); border: none; color: #141416; font-weight: 700;
+    padding: 6px 14px; border-radius: 5px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer;
+  }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(10, 10, 12, 0.88); display: none;
+    align-items: center; justify-content: center; z-index: 200; cursor: zoom-out; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 6px; border: 1px solid var(--border); }
+
+  @keyframes floatMascot { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+  .mascot-float { animation: floatMascot 0.7s infinite ease-in-out; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-top">
+    <button class="new-chat-btn" onclick="createNewChat()"><span>+</span> New session</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="chatSearch" class="search-input" placeholder="Поиск по чатам..." oninput="renderChatList()" />
+  </div>
+  <div class="chat-list" id="chatList"></div>
+  <div class="side-footer">
+    <button class="api-manage-btn" onclick="openApiModal()">
+      <span><i class="status-dot no" id="keyDot"></i>API & Keys</span>
+      <span style="color:var(--text-muted); font-size:11px;">config</span>
+    </button>
+    <button class="api-manage-btn" onclick="openSettingsModal()">
+      <span>⚙ Настройки функций</span>
+      <span style="color:var(--cyan); font-size:11px;">on/off</span>
+    </button>
+  </div>
+</aside>
+
+<div class="workspace">
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="term-btn" title="История чатов (Ctrl+B)" onclick="toggleSidebar()">≡</button>
+        <span class="pill-tag">API:</span>
+        <select id="providerSelect" class="term-select" onchange="onProviderChange()"></select>
+        <span class="pill-tag">MODEL:</span>
+        <select id="modelSelect" class="term-select" onchange="onModelChange()"></select>
+        <button class="term-btn" title="Добавить модель вручную" onclick="addCustomModelPrompt()">+</button>
+        <button class="term-btn" title="Загрузить модели с сервера" onclick="fetchProviderModels()">↻</button>
+      </div>
+      <div class="top-right">
+        <button id="profilePill" class="pill-switch everyday-mode" onclick="cycleProfile()">💬 Повседнев</button>
+        <button id="reasoningPill" class="pill-switch" onclick="cycleReasoningLevel()">🧠 Рассуждение: Сред</button>
+        <button id="swarmPill" class="pill-switch" onclick="toggleSwarmMode()">🐝 Рой: ВЫКЛ</button>
+        <button id="battlePill" class="pill-switch" onclick="toggleBattleMode()">⚔️ Битва: ВЫКЛ</button>
+        <button id="canvasPill" class="term-btn" onclick="toggleCanvasPanel()">🖼 Canvas</button>
+        <button class="term-btn" onclick="openSettingsModal()">⚙ Настройки</button>
+        <button class="term-btn" onclick="openApiModal()">Keys</button>
+      </div>
+    </header>
+
+    <section class="terminal-scroll" id="terminalScroll"></section>
+
+    <div class="prompt-dock">
+      <div class="macro-bar" id="macroBar"></div>
+      <div class="slash-popup" id="slashPopup"></div>
+      <div class="prompt-frame" id="promptFrame">
+        <div class="pending-strip" id="pendingStrip"></div>
+        <div class="prompt-row">
+          <span class="prompt-cursor">&gt;</span>
+          <textarea id="promptInput" rows="1" placeholder="Задача для ПК, /команда, @clip, @folder D:\... или скриншот (Ctrl+V)..."></textarea>
+          <div class="dock-actions">
+            <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)" />
+            <button class="img-btn" onclick="document.getElementById('fileInput').click()">+ img</button>
+            <button id="runBtn" class="run-btn" onclick="handleRunOrStop()">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="mode-bar">
+        <span class="mode-toggle ask" id="modeToggle" onclick="cycleAccessMode()">▸▸ со спросом (shift+tab — переключить доступ к ПК)</span>
+        <span class="shortcut-hint" id="statusHint">/ команды · @clip · @folder · Ctrl+Wheel зум</span>
+      </div>
+    </div>
+  </main>
+
+  <aside class="canvas-panel" id="canvasPanel">
+    <div class="canvas-head">
+      <span class="canvas-title">🖼 Live Canvas (предпросмотр)</span>
+      <div style="display:flex; gap:6px;">
+        <button class="term-btn" onclick="clearCanvas()">Очистить</button>
+        <button class="term-btn" onclick="toggleCanvasPanel(false)">✕</button>
+      </div>
+    </div>
+    <iframe class="canvas-frame" id="canvasFrame" sandbox="allow-scripts"></iframe>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>API Providers (OpenAI-Compatible)</h3>
+      <button class="term-btn" onclick="closeApiModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="provider-tabs" id="modalProviderTabs"></div>
+      <div class="field-group">
+        <label>Название провайдера</label>
+        <input type="text" id="editProvName" class="field-input" />
+      </div>
+      <div class="field-group">
+        <label>Base URL (без /chat/completions)</label>
+        <input type="text" id="editProvUrl" class="field-input" />
+      </div>
+      <div class="field-group">
+        <label>API Key</label>
+        <input type="password" id="editProvKey" class="field-input" />
+      </div>
+      <div class="field-group">
+        <label>Модели (по одной на строку)</label>
+        <textarea id="editProvModels" class="field-textarea"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-danger" onclick="deleteEditingProvider()">Удалить</button>
+      <div style="display:flex; gap:8px;">
+        <button class="term-btn" onclick="closeApiModal()">Отмена</button>
+        <button class="btn-primary" onclick="saveProviderModal()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚙ Настройки функций (наведи на пункт для пояснения)</h3>
+      <button class="term-btn" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="provider-tabs">
+        <button class="prov-tab active" data-tab="brain" onclick="switchSettingsTab('brain', this)">🧠 Интеллект, Рой и Битва</button>
+        <button class="prov-tab" data-tab="pc" onclick="switchSettingsTab('pc', this)">🖥 ПК, Поиск и Плагины</button>
+        <button class="prov-tab" data-tab="net" onclick="switchSettingsTab('net', this)">🌐 Сеть и Telegram</button>
+        <button class="prov-tab" data-tab="ui" onclick="switchSettingsTab('ui', this)">🎨 Интерфейс и Звук</button>
+      </div>
+
+      <div class="settings-pane active" id="pane_brain">
+        <div class="toggle-row" data-tip-title="🐝 Рой агентов (Архитектор + Кодер + Тестировщик)" data-tip-body="Запускает 3 последовательных этапа: план и архитектура, написание кода и проверка результата.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🐝 Рой агентов (Multi-Agent Pipeline)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Этапы планирования, написания кода и тестирования</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_swarm" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🖼 Живой холст предпросмотра (Live Canvas)" data-tip-body="Открывает правую панель предпросмотра HTML/JS/CSS и добавляет кнопку «🖼 В Canvas» на блоки кода.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🖼 Живой холст (Live Canvas)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Боковая панель рендера интерфейсов и графиков</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_canvas" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="⚔️ Битва ИИ (Совет нейросетей)" data-tip-body="Запускает выбранные модели параллельно и подключает Судью для сравнения ответов.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">⚔️ Битва ИИ (Совет нейросетей)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Параллельный запуск моделей и вердикт Судьи</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_battle" /><span class="slider"></span></label>
+        </div>
+
+        <div class="sub-box">
+          <div class="toggle-row" style="padding:6px 10px;" data-tip-title="⚖️ Судья в Битве ИИ" data-tip-body="Главная модель анализирует ответы всех бойцов и выводит итоговый вердикт.">
+            <div class="toggle-info">
+              <div class="toggle-title-row"><span class="toggle-title">⚖️ Судья подводит итог битвы</span><span class="help-badge">?</span></div>
+              <div class="toggle-short">Автоматический разбор и выбор лучшего ответа</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="cfg_battle_judge" /><span class="slider"></span></label>
+          </div>
+          <div class="field-group">
+            <label>Участники битвы (отметь 2–4 модели):</label>
+            <div class="fighters-checklist" id="fightersChecklist"></div>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🧠 Уровень рассуждения (Мин / Сред / Макс)" data-tip-body="Передаёт reasoning_effort в API и задаёт глубину анализа без изменения температуры.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🧠 Уровень рассуждения</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Переключатель глубины мышления в шапке</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_reasoning_level" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="💬 / 💻 Критерий: Повседнев или Код" data-tip-body="Переключает стиль между живым общением и строгим инженерным режимом.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">💬 / 💻 Критерий «Повседнев / Код»</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Быстрое переключение стиля работы в верхней панели</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_profile_switch" /><span class="slider"></span></label>
+        </div>
+
+        <div class="field-group">
+          <label>Температура генерации (0.0 — 1.5)</label>
+          <input type="number" step="0.1" min="0" max="1.5" id="cfg_temperature" class="field-input" />
+        </div>
+
+        <div class="toggle-row" data-tip-title="Долгая память (MEMORY.md)" data-tip-body="Сохраняет факты о ПК, проектах и привычках между сессиями.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Долгая память (MEMORY.md)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Запоминает контекст между разными сессиями</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_memory" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Встроенный запуск Python-блоков" data-tip-body="Добавляет кнопку «▶ Запустить» прямо в заголовок блоков кода на Python.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Запуск Python из чата</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Исполнение фрагментов кода в один клик</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_code_runner" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Чтение ZIP, DOCX, XLSX и PDF" data-tip-body="Читает архивы ZIP, документы Word, таблицы Excel и PDF.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Чтение документов и архивов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Разбор содержимого офисных файлов и архивов</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_doc_reader" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Теги @clip и @folder" data-tip-body="@clip подставляет буфер обмена, а @folder <путь> сканирует структуру папки.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Теги контекста (@clip и @folder)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Быстрая подстановка буфера и структуры папок</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_clipboard_tag" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Размышления ИИ на русском" data-tip-body="Просит рассуждающие модели вести блок Thinking… на русском языке.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Размышления на русском</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Внутренние рассуждения модели на русском</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_ru_thinking" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_pc">
+        <div class="toggle-row" data-tip-title="Локальный поиск по файлам (SQLite FTS5)" data-tip-body="Индексирует текстовые файлы в папке и выполняет полнотекстовый поиск.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Локальный поисковый индекс</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Быстрый поиск по коду, конфигам и заметкам</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_smart_index" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Горячие плагины из папки plugins/" data-tip-body="Загружает запрошенный .py плагин из папки plugins по вызову plugin_<имя>.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Горячие Python-плагины</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Подключение внешних модулей из папки plugins</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_plugins" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Авто-скриншот экрана" data-tip-body="Делает снимок экрана по запросу агента.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Авто-скриншот экрана</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Захват экрана для визуального анализа</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_screenshot" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Управление мышью и клавиатурой" data-tip-body="Клики, прокрутка и ввод текста с экранированием спецсимволов.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">GUI-управление мышью и клавиатурой</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Действия мыши и клавиатуры в окнах Windows</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_gui_control" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Авто-бэкап и кнопка «↩ Откатить»" data-tip-body="Сохраняет резервную копию и записывает целевой путь в манифест для безопасного отката.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Авто-бэкап и откат файлов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Безопасное восстановление предыдущей версии файла</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_backups" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Наблюдатель за буфером обмена" data-tip-body="Замечает скопированные ошибки в буфере обмена.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Наблюдатель буфера обмена</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Подсказка при копировании текста ошибки</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_clipboard_watcher" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_net">
+        <div class="toggle-row" data-tip-title="Выход в интернет (fetch_url)" data-tip-body="Читает публичные веб-страницы с проверкой редиректов/DNS и запрашивает подтверждение перед действиями после загрузки страницы.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Выход в интернет (fetch_url)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Безопасное чтение сайтов и документации</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_web" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Telegram-мост" data-tip-body="Удалённые команды и скриншоты через Telegram с проверкой ID и белого списка инструментов.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Telegram-мост</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Управление с телефона по белому списку команд</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_telegram" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Bot Token</label>
+            <input type="password" id="cfg_tg_token" class="field-input" placeholder="123456789:AAH..." />
+          </div>
+          <div class="field-group">
+            <label>Разрешённый Chat / User ID</label>
+            <input type="text" id="cfg_tg_chat_id" class="field-input" placeholder="987654321" />
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Офлайн-резерв через Ollama" data-tip-body="Автоматически переключается на локальную Ollama при недоступности облачного API.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Офлайн-резерв (Ollama)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Резервный переход на локальную модель</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_offline_fallback" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_ui">
+        <div class="toggle-row" data-tip-title="Цветовая тема" data-tip-body="Выбор палитры: Claude Amber, Matrix Green, Dracula Purple или OLED Pitch Black.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Цветовая тема</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Оформление окна и терминала</div>
+          </div>
+          <select id="cfg_theme" class="field-select" onchange="applyTheme(this.value)">
+            <option value="amber">Claude Amber</option>
+            <option value="matrix">Matrix Green</option>
+            <option value="dracula">Dracula Purple</option>
+            <option value="oled">OLED Pitch Black</option>
+          </select>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Живые эмоции маскота" data-tip-body="Очки при работе с кодом, свечение при действиях на ПК, сон при простое.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Живые эмоции маскота</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Состояния и анимации маскота</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_emotions" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Счётчик скорости (tok/s)" data-tip-body="Показывает примерное число токенов и скорость генерации.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Счётчик скорости (tok/s)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Метрики скорости ответа модели</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_tok_stats" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Меню слэш-команд (/)" data-tip-body="Быстрые команды по символу «/».">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Слэш-команды (/)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Автодополнение быстрых команд</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_slash" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Панель макросов" data-tip-body="Кнопки частых команд над полем ввода.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Панель быстрых макросов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Быстрый запуск частых сценариев</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_macros" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="8-битный сигнал завершения" data-tip-body="Звуковое оповещение по завершении ответа.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Звук завершения</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Сигнал окончания генерации</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_sound" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="term-btn" onclick="playDoneChime(true)">♪ Тест звука</button>
+      <div style="display:flex; gap:8px;">
+        <button class="term-btn" onclick="closeSettingsModal()">Отмена</button>
+        <button class="btn-primary" onclick="saveSettingsModal()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rich-tooltip" id="richTooltip">
+  <div class="rich-tooltip-head" id="richTooltipTitle"></div>
+  <div class="rich-tooltip-body" id="richTooltipBody"></div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" />
+</div>
+
+<script>
+const MASCOT_SRC = "__MASCOT_DATA_URI__";
+const WORK_DIR = "__WORK_DIR__";
+const SESSION_TOKEN = "__SESSION_TOKEN__";
+
+const SETTINGS_BOOL_KEYS = [
+  "enable_swarm", "enable_canvas", "enable_battle", "battle_judge",
+  "enable_reasoning_level", "enable_profile_switch", "enable_memory",
+  "enable_code_runner", "enable_doc_reader", "enable_clipboard_tag",
+  "ru_thinking", "enable_smart_index", "enable_plugins",
+  "enable_screenshot", "enable_gui_control", "enable_backups",
+  "enable_clipboard_watcher", "enable_web", "enable_telegram",
+  "enable_offline_fallback", "enable_emotions", "enable_tok_stats",
+  "enable_slash", "enable_macros", "enable_sound"
+];
+
+const ACCESS_MODES = [
+  { id: "ask", cls: "ask", label: "▸▸ со спросом (shift+tab — переключить доступ к ПК)" },
+  { id: "full", cls: "full", label: "▸▸ полный доступ (shift+tab — автовыполнение команд на ПК)" },
+  { id: "chat", cls: "chat", label: "▸▸ только чат (shift+tab — без управления ПК)" }
+];
+
+const REASONING_LEVELS = [
+  { id: "low", label: "🧠 Рассуждение: Мин" },
+  { id: "medium", label: "🧠 Рассуждение: Сред" },
+  { id: "high", label: "🧠 Рассуждение: Макс" }
+];
+
+const SLASH_COMMANDS = [
+  { cmd: "/screen", desc: "Сделать скриншот экрана и отправить на разбор" },
+  { cmd: "/sys", desc: "Проверить нагрузку CPU, GPU, ОЗУ и топ процессов" },
+  { cmd: "/index", desc: "Найти в локальном индексе: /index запрос" },
+  { cmd: "/memory", desc: "Показать сохранённую долгую память (MEMORY.md)" },
+  { cmd: "/export", desc: "Сохранить текущий диалог в .md файл" },
+  { cmd: "/clear", desc: "Очистить сообщения текущего чата" },
+  { cmd: "/settings", desc: "Открыть настройки функций" }
+];
+
+let appState = { active_provider_id: "nvidia", access_mode: "ask", settings: {}, macros: [], providers: [], chats: [] };
+let currentChatId = null;
+let pendingImages = [];
+let isGenerating = false;
+let abortController = null;
+let pendingPermissionResolver = null;
+let modalEditId = null;
+let slashSelectedIndex = 0;
+let idleTimer = null;
+let lastSeenClipboard = "";
+let untrustedWebSeen = false;
+
+function apiHeaders(extra = {}) {
+  return { "Content-Type": "application/json", "X-Kasper-Token": SESSION_TOKEN, ...extra };
+}
+
+function getTempValue() {
+  const raw = appState.settings && appState.settings.temperature;
+  const num = Number(raw ?? 0.35);
+  return Number.isFinite(num) ? Math.min(1.5, Math.max(0, num)) : 0.35;
+}
+
+function applyTheme(themeName) {
+  document.body.classList.remove("theme-matrix", "theme-dracula", "theme-oled");
+  if (themeName && themeName !== "amber") document.body.classList.add("theme-" + themeName);
+}
+
+function toggleCanvasPanel(forceState = null) {
+  const s = appState.settings || {};
+  if (forceState === true && s.enable_canvas === false) { setHint("Live Canvas выключен в настройках"); return; }
+  const panel = document.getElementById("canvasPanel");
+  if (forceState === null) panel.classList.toggle("open");
+  else panel.classList.toggle("open", !!forceState);
+}
+
+function renderInCanvas(code, lang = "html") {
+  const s = appState.settings || {};
+  if (s.enable_canvas === false) { setHint("Включи Live Canvas в настройках"); return; }
+  toggleCanvasPanel(true);
+  const frame = document.getElementById("canvasFrame");
+  if (/^(js|javascript)$/i.test(lang)) {
+    frame.srcdoc = `<!DOCTYPE html><html><body style="background:#121216;color:#eee;font-family:monospace;margin:0;padding:12px;"><canvas id="c" width="600" height="400"></canvas><script>${code}<\/script></body></html>`;
+  } else {
+    frame.srcdoc = code;
+  }
+}
+
+function clearCanvas() { document.getElementById("canvasFrame").srcdoc = ""; }
+
+function setMascotState(mood) {
+  const wrap = document.getElementById("mascotWrap");
+  const img = document.getElementById("bannerMascot");
+  if (!wrap || !img) return;
+  wrap.classList.remove("coding", "pcwork", "error", "sleep");
+  img.classList.remove("mascot-float");
+  const s = appState.settings || {};
+  if (!s.enable_emotions) {
+    if (mood === "thinking" || mood === "pcwork") img.classList.add("mascot-float");
+    return;
+  }
+  if (s.chat_profile === "code" && mood !== "error" && mood !== "sleep") wrap.classList.add("coding");
+  if (mood === "thinking") img.classList.add("mascot-float");
+  else if (mood === "coding") { img.classList.add("mascot-float"); wrap.classList.add("coding"); }
+  else if (mood === "pcwork") { img.classList.add("mascot-float"); wrap.classList.add("pcwork"); }
+  else if (mood === "error") wrap.classList.add("error");
+  else if (mood === "sleep") wrap.classList.add("sleep");
+}
+
+function resetIdleTimer() {
+  if (idleTimer) clearTimeout(idleTimer);
+  if (!isGenerating) setMascotState("idle");
+  idleTimer = setTimeout(() => { if (!isGenerating) setMascotState("sleep"); }, 180000);
+}
+
+function updateTopPills() {
+  const s = appState.settings || {};
+  const profBtn = document.getElementById("profilePill");
+  profBtn.classList.toggle("hidden", s.enable_profile_switch === false);
+  if (s.chat_profile === "code") { profBtn.textContent = "💻 Код"; profBtn.className = "pill-switch code-mode"; }
+  else { profBtn.textContent = "💬 Повседнев"; profBtn.className = "pill-switch everyday-mode"; }
+
+  const reasBtn = document.getElementById("reasoningPill");
+  reasBtn.classList.toggle("hidden", s.enable_reasoning_level === false);
+  const lvl = REASONING_LEVELS.find(x => x.id === (s.reasoning_level || "medium")) || REASONING_LEVELS[1];
+  reasBtn.textContent = lvl.label;
+
+  const swarmBtn = document.getElementById("swarmPill");
+  swarmBtn.classList.toggle("hidden", s.enable_swarm === false);
+  swarmBtn.textContent = s.swarm_active ? "🐝 Рой: ВКЛ" : "🐝 Рой: ВЫКЛ";
+  swarmBtn.className = "pill-switch" + (s.swarm_active ? " swarm-on" : "");
+
+  const batBtn = document.getElementById("battlePill");
+  batBtn.classList.toggle("hidden", s.enable_battle === false);
+  batBtn.textContent = s.battle_active ? "⚔️ Битва: ВКЛ" : "⚔️ Битва: ВЫКЛ";
+  batBtn.className = "pill-switch" + (s.battle_active ? " battle-on" : "");
+
+  document.getElementById("canvasPill").classList.toggle("hidden", s.enable_canvas === false);
+}
+
+async function cycleProfile() {
+  appState.settings.chat_profile = appState.settings.chat_profile === "code" ? "everyday" : "code";
+  updateTopPills(); setMascotState("idle"); await persistState();
+}
+
+async function cycleReasoningLevel() {
+  const idx = REASONING_LEVELS.findIndex(x => x.id === (appState.settings.reasoning_level || "medium"));
+  appState.settings.reasoning_level = REASONING_LEVELS[(idx + 1) % REASONING_LEVELS.length].id;
+  updateTopPills(); await persistState();
+}
+
+async function toggleSwarmMode() {
+  appState.settings.swarm_active = !appState.settings.swarm_active;
+  if (appState.settings.swarm_active) appState.settings.battle_active = false;
+  updateTopPills(); await persistState();
+}
+
+async function toggleBattleMode() {
+  appState.settings.battle_active = !appState.settings.battle_active;
+  if (appState.settings.battle_active) appState.settings.swarm_active = false;
+  updateTopPills(); await persistState();
+}
+
+function buildSystemPrompt(memoryContent = "", isBattleFighter = false, swarmRole = "") {
+  const s = appState.settings || {};
+  const ruRule = s.ru_thinking
+    ? "ВАЖНО: Всегда веди свои внутренние размышления (thinking / reasoning), анализ и итоговый ответ пользователю строго на русском языке."
+    : "Отвечай пользователю на русском языке.";
+
+  let profileRule = "";
+  if (s.enable_profile_switch !== false) {
+    profileRule = s.chat_profile === "code"
+      ? "КРИТЕРИЙ: [РЕЖИМ КОДА] — строгий инженерный стиль, готовый рабочий код, точные команды и проверка ошибок."
+      : "КРИТЕРИЙ: [ПОВСЕДНЕВ] — живое и понятное общение простым языком без лишнего жаргона.";
+  }
+
+  let reasoningRule = "";
+  if (s.enable_reasoning_level !== false) {
+    const lvl = s.reasoning_level || "medium";
+    if (lvl === "low") reasoningRule = "ГЛУБИНА РАССУЖДЕНИЯ: [НИЗКАЯ] — быстро и прямо по сути.";
+    else if (lvl === "high") reasoningRule = "ГЛУБИНА РАССУЖДЕНИЯ: [МАКСИМАЛЬНАЯ] — глубокий разбор всех деталей и рисков.";
+    else reasoningRule = "ГЛУБИНА РАССУЖДЕНИЯ: [СРЕДНЯЯ] — чёткая логика и структура.";
+  }
+
+  let swarmRule = "";
+  if (swarmRole === "architect") swarmRule = "\nЭТАП 1 — АРХИТЕКТОР: Составь чёткий план действий, структуру файлов и риски.";
+  else if (swarmRole === "coder") swarmRule = "\nЭТАП 2 — КОДЕР: Реализуй решение и создай/обнови нужные файлы через инструменты.";
+  else if (swarmRole === "tester") swarmRule = "\nЭТАП 3 — ТЕСТИРОВЩИК: Проверь результат (запуском скрипта, проверкой синтаксиса или вывода) и дай итог.";
+
+  const memBlock = (s.enable_memory && memoryContent) ? `\n\n[ДОЛГАЯ ПАМЯТЬ]\n${memoryContent}\n` : "";
+
+  if (appState.access_mode === "chat" || isBattleFighter) {
+    return `Ты — Kasper, ИИ-ассистент в терминале.\n${profileRule}\n${reasoningRule}\n${ruRule}${swarmRule}${memBlock}`;
+  }
+
+  const tools = [
+    `"powershell" — выполнить команду PowerShell. Аргументы: {"command": "..."}`,
+    `"read_file" — прочитать файл. Аргументы: {"path": "..."}`,
+    `"write_file" — создать/перезаписать файл (с авто-бэкапом). Аргументы: {"path": "...", "content": "..."}`,
+    `"list_dir" — список файлов в папке. Аргументы: {"path": "..."}`
+  ];
+  if (s.enable_screenshot) tools.push(`"screenshot" — сделать скриншот экрана. Аргументы: {}`);
+  if (s.enable_gui_control) tools.push(`"gui_input" — мышь/клавиатура. Аргументы: {"action": "click|double_click|right_click|move|scroll|type|hotkey", "x": 0, "y": 0, "text": "", "keys": "", "delta": -300}`);
+  if (s.enable_web) tools.push(`"fetch_url" — прочитать веб-страницу. Аргументы: {"url": "https://..."}`);
+  if (s.enable_doc_reader) tools.push(`"read_doc" — прочитать ZIP, DOCX, XLSX или PDF. Аргументы: {"path": "..."}`);
+  if (s.enable_smart_index) tools.push(`"search_index" — поиск по проиндексированным файлам. Аргументы: {"folder": "...", "query": "..."}`);
+  if (s.enable_memory) tools.push(`"save_memory" — записать факт в MEMORY.md. Аргументы: {"note": "..."}`);
+
+  return `Ты — Kasper, автономный ИИ-агент в Windows. Рабочая папка: ${WORK_DIR}.
+${profileRule}
+${reasoningRule}
+${ruRule}${swarmRule}${memBlock}
+
+Инструменты:
+${tools.map((t, i) => `${i + 1}. ${t}`).join("\n")}
+
+Для вызова инструмента выведи строго один блок в конце сообщения:
+<tool_call>
+{"tool": "...", "args": {...}}
+</tool_call>`;
+}
+
+function playDoneChime(force = false) {
+  if (!force && !(appState.settings && appState.settings.enable_sound)) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [587.33, 880.0].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+      gain.gain.setValueAtTime(0.08, now + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.16);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.17);
+    });
+  } catch (e) {}
+}
+
+function getActiveProvider() {
+  return appState.providers.find(p => p.id === appState.active_provider_id) || appState.providers[0];
+}
+
+async function init() {
+  const res = await fetch("/api/state", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+  appState = await res.json();
+  if (!appState.access_mode) appState.access_mode = "ask";
+  if (!appState.settings) appState.settings = {};
+
+  applyTheme(appState.settings.theme || "amber");
+  updateModeLabel(); updateTopPills(); renderSelectors(); renderMacroBar();
+
+  if (appState.chats.length > 0) currentChatId = appState.chats[0].id;
+  else createNewChat(false);
+
+  renderChatList(); renderTerminal(); resetIdleTimer(); startClipboardWatcherLoop();
+}
+
+function startClipboardWatcherLoop() {
+  setInterval(async () => {
+    if (!appState.settings || !appState.settings.enable_clipboard_watcher || isGenerating) return;
+    try {
+      const res = await fetch("/api/clipboard", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+      const data = await res.json();
+      const txt = (data.text || "").trim();
+      if (txt && txt !== lastSeenClipboard) {
+        lastSeenClipboard = txt;
+        if (txt.length > 25 && /(Traceback|Exception|Error:|Ошибка|Fatal|Failed)/i.test(txt)) {
+          setHint("📋 В буфере обнаружена ошибка! Напиши: разбери @clip");
+        }
+      }
+    } catch (e) {}
+  }, 4000);
+}
+
+async function persistState() {
+  await fetch("/api/save", { method: "POST", headers: apiHeaders(), body: JSON.stringify(appState) });
+}
+
+function toggleSidebar() { document.getElementById("sidebar").classList.toggle("collapsed"); }
+
+function cycleAccessMode() {
+  const idx = ACCESS_MODES.findIndex(m => m.id === appState.access_mode);
+  appState.access_mode = ACCESS_MODES[(idx + 1) % ACCESS_MODES.length].id;
+  updateModeLabel(); persistState();
+}
+
+function updateModeLabel() {
+  const m = ACCESS_MODES.find(x => x.id === appState.access_mode) || ACCESS_MODES[0];
+  const el = document.getElementById("modeToggle");
+  el.textContent = m.label; el.className = "mode-toggle " + m.cls;
+}
+
+function renderMacroBar() {
+  const bar = document.getElementById("macroBar");
+  if (!appState.settings || !appState.settings.enable_macros) { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden"); bar.innerHTML = "";
+  (appState.macros || []).forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = "macro-chip"; btn.textContent = m.label;
+    btn.onclick = () => { if (!isGenerating) { document.getElementById("promptInput").value = m.prompt; sendMessage(); } };
+    bar.appendChild(btn);
+  });
+}
+
+function renderSelectors() {
+  const provSel = document.getElementById("providerSelect");
+  const modSel = document.getElementById("modelSelect");
+  const dot = document.getElementById("keyDot");
+
+  provSel.innerHTML = "";
+  appState.providers.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id; opt.textContent = p.name;
+    if (p.id === appState.active_provider_id) opt.selected = true;
+    provSel.appendChild(opt);
+  });
+
+  const active = getActiveProvider();
+  if (!active) return;
+  dot.className = (active.api_key && active.api_key.trim().length > 2) ? "status-dot ok" : "status-dot no";
+
+  modSel.innerHTML = "";
+  const list = active.models && active.models.length ? [...active.models] : [active.selected_model || "gpt-4o"];
+  if (active.selected_model && !list.includes(active.selected_model)) list.unshift(active.selected_model);
+  list.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m; opt.textContent = m;
+    if (m === active.selected_model) opt.selected = true;
+    modSel.appendChild(opt);
+  });
+}
+
+async function onProviderChange() {
+  appState.active_provider_id = document.getElementById("providerSelect").value;
+  renderSelectors(); renderTerminal(); await persistState();
+}
+async function onModelChange() {
+  getActiveProvider().selected_model = document.getElementById("modelSelect").value;
+  renderTerminal(); await persistState();
+}
+async function addCustomModelPrompt() {
+  const active = getActiveProvider();
+  const modelId = prompt(`ID модели для ${active.name}:`);
+  if (!modelId || !modelId.trim()) return;
+  const clean = modelId.trim();
+  if (!active.models.includes(clean)) active.models.unshift(clean);
+  active.selected_model = clean;
+  renderSelectors(); renderTerminal(); await persistState();
+}
+async function fetchProviderModels() {
+  const active = getActiveProvider();
+  if (!active.base_url) return;
+  setHint(`Запрос моделей с ${active.name}...`);
+  try {
+    const res = await fetch("/api/models", {
+      method: "POST", headers: apiHeaders(),
+      body: JSON.stringify({ base_url: active.base_url, api_key: active.api_key })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (data.models && data.models.length > 0) {
+      active.models = data.models;
+      if (!active.models.includes(active.selected_model)) active.selected_model = active.models[0];
+      renderSelectors(); renderTerminal(); await persistState();
+      setHint(`Загружено моделей: ${data.models.length}`);
+    }
+  } catch (e) { setHint("Ошибка: " + e.message); }
+}
+
+function switchSettingsTab(tabName, btnEl) {
+  document.querySelectorAll("#settingsModal .prov-tab").forEach(b => b.classList.remove("active"));
+  btnEl.classList.add("active");
+  document.querySelectorAll(".settings-pane").forEach(p => p.classList.remove("active"));
+  document.getElementById("pane_" + tabName).classList.add("active");
+}
+
+function renderFightersChecklist() {
+  const box = document.getElementById("fightersChecklist");
+  box.innerHTML = "";
+  const selected = new Set((appState.settings && appState.settings.battle_fighters) || []);
+  appState.providers.forEach(p => {
+    (p.models || []).forEach(m => {
+      const key = `${p.id}::${m}`;
+      const row = document.createElement("label");
+      row.className = "fighter-chk-row";
+      const chk = document.createElement("input");
+      chk.type = "checkbox"; chk.value = key; chk.checked = selected.has(key);
+      const span = document.createElement("span"); span.textContent = `[${p.name}] ${m}`;
+      row.appendChild(chk); row.appendChild(span); box.appendChild(row);
+    });
+  });
+}
+
+function openSettingsModal() {
+  const s = appState.settings || {};
+  SETTINGS_BOOL_KEYS.forEach(k => {
+    const el = document.getElementById("cfg_" + k);
+    if (el) el.checked = !!s[k];
+  });
+  document.getElementById("cfg_tg_token").value = s.tg_token || "";
+  document.getElementById("cfg_tg_chat_id").value = s.tg_chat_id || "";
+  document.getElementById("cfg_theme").value = s.theme || "amber";
+  document.getElementById("cfg_temperature").value = getTempValue();
+  renderFightersChecklist();
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function closeSettingsModal() {
+  document.getElementById("settingsModal").classList.remove("open");
+  document.getElementById("richTooltip").classList.remove("visible");
+  applyTheme((appState.settings && appState.settings.theme) || "amber");
+}
+
+async function saveSettingsModal() {
+  const nextSettings = { ...appState.settings };
+  SETTINGS_BOOL_KEYS.forEach(k => {
+    const el = document.getElementById("cfg_" + k);
+    if (el) nextSettings[k] = el.checked;
+  });
+  nextSettings.tg_token = document.getElementById("cfg_tg_token").value.trim();
+  nextSettings.tg_chat_id = document.getElementById("cfg_tg_chat_id").value.trim();
+  nextSettings.theme = document.getElementById("cfg_theme").value;
+  const rawTemp = Number(document.getElementById("cfg_temperature").value);
+  nextSettings.temperature = Number.isFinite(rawTemp) ? Math.min(1.5, Math.max(0, rawTemp)) : 0.35;
+
+  const picked = [];
+  document.querySelectorAll("#fightersChecklist input[type='checkbox']:checked").forEach(c => picked.push(c.value));
+  if (picked.length > 0) nextSettings.battle_fighters = picked;
+  if (!nextSettings.enable_battle) nextSettings.battle_active = false;
+  if (!nextSettings.enable_swarm) nextSettings.swarm_active = false;
+  if (!nextSettings.enable_canvas) toggleCanvasPanel(false);
+
+  appState.settings = nextSettings;
+  applyTheme(nextSettings.theme); updateTopPills(); renderMacroBar(); renderTerminal();
+  await persistState(); closeSettingsModal(); setHint("Настройки сохранены");
+}
+
+const richTooltip = document.getElementById("richTooltip");
+document.querySelectorAll(".toggle-row[data-tip-title]").forEach(row => {
+  row.addEventListener("mouseenter", () => {
+    document.getElementById("richTooltipTitle").textContent = row.getAttribute("data-tip-title");
+    document.getElementById("richTooltipBody").textContent = row.getAttribute("data-tip-body");
+    richTooltip.classList.add("visible");
+  });
+  row.addEventListener("mousemove", (e) => {
+    const pad = 14;
+    let left = e.clientX + pad, top = e.clientY + pad;
+    const rect = richTooltip.getBoundingClientRect();
+    if (left + rect.width > window.innerWidth - 10) left = e.clientX - rect.width - pad;
+    if (top + rect.height > window.innerHeight - 10) top = e.clientY - rect.height - pad;
+    richTooltip.style.left = Math.max(8, left) + "px";
+    richTooltip.style.top = Math.max(8, top) + "px";
+  });
+  row.addEventListener("mouseleave", () => richTooltip.classList.remove("visible"));
+});
+
+function openApiModal(editId = null) {
+  modalEditId = editId || appState.active_provider_id;
+  renderModalTabs(); loadProviderIntoForm(modalEditId);
+  document.getElementById("apiModal").classList.add("open");
+}
+function closeApiModal() { document.getElementById("apiModal").classList.remove("open"); }
+
+function renderModalTabs() {
+  const box = document.getElementById("modalProviderTabs");
+  box.innerHTML = "";
+  appState.providers.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "prov-tab" + (p.id === modalEditId ? " active" : "");
+    btn.textContent = p.name;
+    btn.onclick = () => { modalEditId = p.id; renderModalTabs(); loadProviderIntoForm(p.id); };
+    box.appendChild(btn);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "prov-tab" + (modalEditId === "__new__" ? " active" : "");
+  addBtn.textContent = "+ New API";
+  addBtn.onclick = () => {
+    modalEditId = "__new__"; renderModalTabs();
+    document.getElementById("editProvName").value = "";
+    document.getElementById("editProvUrl").value = "https://";
+    document.getElementById("editProvKey").value = "";
+    document.getElementById("editProvModels").value = "";
+  };
+  box.appendChild(addBtn);
+}
+
+function loadProviderIntoForm(id) {
+  const p = appState.providers.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editProvName").value = p.name || "";
+  document.getElementById("editProvUrl").value = p.base_url || "";
+  document.getElementById("editProvKey").value = p.api_key || "";
+  document.getElementById("editProvModels").value = (p.models || []).join("\n");
+}
+
+async function saveProviderModal() {
+  const name = document.getElementById("editProvName").value.trim() || "Custom API";
+  const base_url = document.getElementById("editProvUrl").value.trim().replace(/\/+$/, "");
+  const api_key = document.getElementById("editProvKey").value.trim();
+  const models = document.getElementById("editProvModels").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (!base_url) return;
+
+  if (modalEditId === "__new__") {
+    const newId = "prov_" + Date.now();
+    appState.providers.push({ id: newId, name, base_url, api_key, selected_model: models[0] || "gpt-4o", models: models.length ? models : ["gpt-4o"] });
+    appState.active_provider_id = newId;
+  } else {
+    const p = appState.providers.find(x => x.id === modalEditId);
+    if (p) {
+      p.name = name; p.base_url = base_url; p.api_key = api_key;
+      if (models.length) { p.models = models; if (!models.includes(p.selected_model)) p.selected_model = models[0]; }
+      appState.active_provider_id = p.id;
+    }
+  }
+  renderSelectors(); renderTerminal(); await persistState(); closeApiModal();
+}
+
+async function deleteEditingProvider() {
+  if (modalEditId === "__new__" || appState.providers.length <= 1) { closeApiModal(); return; }
+  appState.providers = appState.providers.filter(p => p.id !== modalEditId);
+  appState.active_provider_id = appState.providers[0].id;
+  renderSelectors(); renderTerminal(); await persistState(); closeApiModal();
+}
+
+function compressImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX_DIM = 1440;
+        let w = img.width, h = img.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w > h) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+          else { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleFiles(fileList) {
+  for (const file of fileList) {
+    if (file.type.startsWith("image/")) pendingImages.push(await compressImage(file));
+  }
+  document.getElementById("fileInput").value = "";
+  renderPendingImages();
+}
+
+function renderPendingImages() {
+  const strip = document.getElementById("pendingStrip");
+  strip.innerHTML = "";
+  pendingImages.forEach((src, idx) => {
+    const card = document.createElement("div");
+    card.className = "thumb-card";
+    card.innerHTML = `<img src="${src}" /><button class="thumb-remove" onclick="removePending(${idx})">×</button>`;
+    strip.appendChild(card);
+  });
+}
+function removePending(idx) { pendingImages.splice(idx, 1); renderPendingImages(); }
+function openLightbox(src) { document.getElementById("lightboxImg").src = src; document.getElementById("lightbox").classList.add("open"); }
+
+function createNewChat(save = true) {
+  if (isGenerating) return;
+  const id = "chat_" + Date.now();
+  appState.chats.unshift({ id, title: "new session", messages: [] });
+  currentChatId = id; pendingImages = []; renderPendingImages(); renderChatList(); renderTerminal();
+  if (save) persistState();
+}
+
+function deleteChat(e, id) {
+  e.stopPropagation();
+  if (isGenerating) return;
+  appState.chats = appState.chats.filter(c => c.id !== id);
+  if (currentChatId === id) {
+    if (appState.chats.length > 0) currentChatId = appState.chats[0].id;
+    else createNewChat(false);
+  }
+  renderChatList(); renderTerminal(); persistState();
+}
+
+function getActiveChat() { return appState.chats.find(c => c.id === currentChatId); }
+
+function renderChatList() {
+  const box = document.getElementById("chatList");
+  const query = (document.getElementById("chatSearch").value || "").toLowerCase().trim();
+  box.innerHTML = "";
+  appState.chats.filter(c => !query || c.title.toLowerCase().includes(query)).forEach(chat => {
+    const div = document.createElement("div");
+    div.className = "chat-item" + (chat.id === currentChatId ? " active" : "");
+    div.onclick = () => { if (!isGenerating) { currentChatId = chat.id; renderChatList(); renderTerminal(); } };
+    const span = document.createElement("span");
+    span.className = "chat-item-title"; span.textContent = chat.title;
+    const btn = document.createElement("button");
+    btn.className = "del-chat"; btn.textContent = "×";
+    btn.onclick = (e) => deleteChat(e, chat.id);
+    div.appendChild(span); div.appendChild(btn); box.appendChild(div);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function formatMarkdown(text) {
+  const s = appState.settings || {};
+  const canRunPy = s.enable_code_runner !== false;
+  const canCanvas = s.enable_canvas !== false;
+  const codeBlocks = [];
+  const htmlTables = [];
+  const htmlLists = [];
+
+  let cleaned = text.replace(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push({ lang: (lang || "text").trim(), code });
+    return `@@CODEBLOCK_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/(?:^|\n)(\|.+\|\n\|[-:| ]+\|\n(?:\|.+\|\n?)+)/g, (match, tbl) => {
+    const rows = tbl.trim().split("\n").filter(Boolean);
+    if (rows.length < 2) return match;
+    const parseRow = r => r.split("|").slice(1, -1).map(c => c.trim());
+    const headers = parseRow(rows[0]).map(h => `<th>${escapeHtml(h)}</th>`).join("");
+    const bodyRows = rows.slice(2).map(r => `<tr>${parseRow(r).map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
+    const idx = htmlTables.length;
+    htmlTables.push(`<table><thead><tr>${headers}</tr></thead><tbody>${bodyRows}</tbody></table>`);
+    return `\n@@HTMLTABLE_${idx}@@\n`;
+  });
+
+  cleaned = escapeHtml(cleaned);
+  cleaned = cleaned.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, href) => {
+    const safeHref = href.replace(/'/g, "&#39;");
+    return `<a class="ext-link" data-href="${safeHref}" onclick="openExternalLink(this)">${label}</a>`;
+  });
+  cleaned = cleaned.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  cleaned = cleaned.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  cleaned = cleaned.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+
+  cleaned = cleaned.replace(/(?:^\s*[-*]\s+.+(?:\n\s*[-*]\s+.+)*)/gm, (block) => {
+    const items = block.split("\n").map(line => `<li>${line.replace(/^\s*[-*]\s+/, "")}</li>`).join("");
+    const idx = htmlLists.length;
+    htmlLists.push(`<ul>${items}</ul>`);
+    return `@@HTMLLIST_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/\n{2,}/g, "</p><p>");
+  cleaned = `<p>${cleaned.replace(/\n/g, "<br>")}</p>`;
+  cleaned = cleaned.replace(/<p>\s*(@@(?:HTMLTABLE|HTMLLIST|CODEBLOCK)_\d+@@)\s*<\/p>/g, "$1");
+
+  cleaned = cleaned.replace(/@@HTMLLIST_(\d+)@@/g, (_, idx) => htmlLists[Number(idx)] || "");
+  cleaned = cleaned.replace(/@@HTMLTABLE_(\d+)@@/g, (_, idx) => htmlTables[Number(idx)] || "");
+  cleaned = cleaned.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => {
+    const b = codeBlocks[Number(idx)];
+    const isPy = /^(py|python|python3)$/i.test(b.lang);
+    const isHtmlOrJs = /^(html|htm|js|javascript|svg)$/i.test(b.lang);
+    const runBtn = (canRunPy && isPy) ? `<button class="run-code-btn" onclick="runCodeBlock(this)">▶ Запустить</button>` : "";
+    const canvasBtn = (canCanvas && isHtmlOrJs) ? `<button class="canvas-code-btn" onclick="openBlockInCanvas(this, '${escapeHtml(b.lang)}')">🖼 В Canvas</button>` : "";
+    return `<div class="code-block"><div class="code-head"><span>${escapeHtml(b.lang)}</span><div class="code-head-btns">${canvasBtn}${runBtn}<button class="copy-btn" onclick="copyCode(this)">copy</button></div></div><pre><code>${escapeHtml(b.code)}</code></pre></div>`;
+  });
+
+  return cleaned;
+}
+
+async function openExternalLink(el) {
+  const url = el.getAttribute("data-href") || "";
+  if (!url) return;
+  await fetch("/api/open_url", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ url }) });
+}
+
+function openBlockInCanvas(btn, lang) {
+  const code = btn.closest(".code-block").querySelector("code").innerText;
+  renderInCanvas(code, lang);
+}
+
+function copyCode(btn) {
+  const code = btn.closest(".code-block").querySelector("code").innerText;
+  navigator.clipboard.writeText(code);
+  btn.textContent = "copied!";
+  setTimeout(() => btn.textContent = "copy", 1200);
+}
+
+async function runCodeBlock(btn) {
+  const block = btn.closest(".code-block");
+  const code = block.querySelector("code").innerText;
+  btn.disabled = true; btn.textContent = "выполняется...";
+  let outBox = block.querySelector(".code-run-output");
+  if (!outBox) { outBox = document.createElement("div"); outBox.className = "code-run-output"; block.appendChild(outBox); }
+  outBox.textContent = "Запуск Python...";
+  try {
+    const res = await fetch("/api/run_python", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ code }) });
+    const data = await res.json();
+    outBox.className = "code-run-output" + (data.ok ? "" : " err");
+    outBox.textContent = data.output || "(Готово)";
+  } catch (e) {
+    outBox.className = "code-run-output err"; outBox.textContent = "Ошибка: " + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "▶ Запустить";
+  }
+}
+
+async function rollbackBackup(btn) {
+  const backupPath = btn.getAttribute("data-backup") || "";
+  btn.disabled = true; btn.textContent = "откат...";
+  try {
+    const res = await fetch("/api/restore", {
+      method: "POST", headers: apiHeaders(),
+      body: JSON.stringify({ backup_path: backupPath })
+    });
+    const data = await res.json();
+    if (data.ok) { btn.textContent = "✓ откачено"; setHint("Файл восстановлен из бэкапа"); }
+    else { btn.textContent = "ошибка"; alert(data.error || "Ошибка отката"); }
+  } catch (e) { btn.textContent = "ошибка"; }
+}
+
+function formatToolSummary(tool, args) {
+  if (tool === "powershell") return args.command || "";
+  if (tool === "write_file") return `${args.path || ""}\n--- содержание (${(args.content || "").length} симв.) ---\n${args.content || ""}`;
+  if (tool === "screenshot") return "Снимок текущего экрана Windows";
+  if (tool === "fetch_url") return args.url || "";
+  if (tool === "search_index") return `Папка: ${args.folder || WORK_DIR} | Запрос: ${args.query || ""}`;
+  return JSON.stringify(args);
+}
+
+function renderToolCardHTML(t) {
+  const statusCls = t.status === "ok" ? "ok" : (t.status === "err" || t.status === "denied" ? "err" : "ask");
+  const statusText = { ask: "ожидает разрешения", running: "выполняется...", ok: "выполнено", err: "ошибка", denied: "отклонено" }[t.status] || t.status;
+  const titleLabel = {
+    powershell: "PowerShell", write_file: "Write File", read_file: "Read File",
+    list_dir: "List Directory", screenshot: "Screen Capture", fetch_url: "Web Fetch",
+    gui_input: "GUI Mouse/Key", save_memory: "Memory Save", read_doc: "Document/Archive",
+    search_index: "Smart Index Search"
+  }[t.tool] || t.tool;
+
+  let rollbackHtml = "";
+  if (t.backup_path && t.status === "ok") {
+    rollbackHtml = `<button class="btn-rollback" data-backup="${escapeHtml(t.backup_path)}" onclick="rollbackBackup(this)">↩ Откатить</button>`;
+  }
+
+  let permHtml = "";
+  if (t.status === "ask") {
+    permHtml = `<div class="perm-prompt"><span class="perm-q">Разрешить действие?</span><div class="perm-btns"><button class="btn-allow" onclick="resolvePermission(true)">Разрешить (Enter)</button><button class="btn-deny" onclick="resolvePermission(false)">Отклонить (Esc)</button></div></div>`;
+  }
+
+  const shotHtml = t.screenshot_url ? `<img class="tool-shot-preview" src="${t.screenshot_url}" onclick="openLightbox('${t.screenshot_url}')" />` : "";
+  const outHtml = t.output ? `<details class="tool-out" ${t.status === "err" ? "open" : ""}><summary>Вывод инструмента</summary><pre>${escapeHtml(t.output)}</pre></details>` : "";
+
+  return `<div class="tool-card ${statusCls}"><div class="tool-head"><div class="tool-title"><span>⚡ ${escapeHtml(titleLabel)}</span></div><div class="tool-actions-right">${rollbackHtml}<span class="tool-badge ${statusCls}">${statusText}</span></div></div><div class="tool-cmd">${escapeHtml(formatToolSummary(t.tool, t.args || {}))}</div>${shotHtml}${permHtml}${outHtml}</div>`;
+}
+
+function renderBattleHTML(battleData, msgIndex) {
+  const fighters = battleData.fighters || [];
+  const cardsHtml = fighters.map((f, idx) => {
+    const isWin = battleData.winnerIndex === idx;
+    const thinkHtml = f.reasoning ? `<details class="thinking-box"><summary>✻ Thinking…</summary><pre>${escapeHtml(f.reasoning)}</pre></details>` : "";
+    const bodyHtml = f.error ? `<div class="error-banner">${escapeHtml(f.error)}</div>` : formatMarkdown(f.content || "");
+    return `<div class="fighter-card ${isWin ? "winner" : ""}"><div class="fighter-head"><span class="fighter-name">⚔️ ${escapeHtml(f.shortModel)}</span><span class="fighter-meta">${escapeHtml(f.meta || "")}</span></div><div class="fighter-body">${thinkHtml}<div class="md-body">${bodyHtml}</div></div><div class="fighter-foot"><span style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(f.provName)}</span><button class="pick-winner-btn" onclick="selectBattleWinner(${msgIndex}, ${idx})">${isWin ? "🏆 Выбран" : "🏆 Выбрать ответом"}</button></div></div>`;
+  }).join("");
+  const judgeHtml = battleData.judgeText ? `<div class="judge-box"><div class="judge-head">⚖️ Вердикт судьи (${escapeHtml(battleData.judgeModel || "Main")})</div><div class="md-body">${formatMarkdown(battleData.judgeText)}</div></div>` : "";
+  return `<div class="battle-wrap"><div class="battle-banner"><span>⚔️ БИТВА НЕЙРОСЕТЕЙ · ${fighters.length} участника</span></div><div class="fighters-grid">${cardsHtml}</div>${judgeHtml}</div>`;
+}
+
+async function selectBattleWinner(msgIndex, fighterIdx) {
+  const chat = getActiveChat();
+  if (!chat || !chat.messages[msgIndex] || !chat.messages[msgIndex].battle) return;
+  const msg = chat.messages[msgIndex];
+  const fighter = msg.battle.fighters[fighterIdx];
+  if (!fighter) return;
+  msg.battle.winnerIndex = fighterIdx; msg.content = fighter.content || "";
+  renderTerminal(); await persistState();
+}
+
+function renderTerminal() {
+  const scroll = document.getElementById("terminalScroll");
+  const chat = getActiveChat();
+  const prov = getActiveProvider();
+  const shortModel = prov ? prov.selected_model.split("/").pop() : "none";
+  const provName = prov ? prov.name : "API";
+
+  scroll.innerHTML = `<div class="cli-banner"><div class="mascot-wrap" id="mascotWrap"><img id="bannerMascot" class="pixel-img" src="${MASCOT_SRC}" width="56" height="56" /><div class="mascot-glasses"></div><div class="mascot-zzz">Zzz</div></div><div class="cli-banner-info"><div class="cli-title-row"><span class="cli-name">Kasper Code</span><span class="cli-ver">v3.4 · Modular Agent</span></div><div class="cli-sub"><span class="hl">${escapeHtml(shortModel)}</span> · ${escapeHtml(provName)} API</div><div class="cli-cwd">${escapeHtml(WORK_DIR)}</div></div></div>`;
+  setMascotState("idle");
+  if (!chat) return;
+  chat.messages.forEach((m, idx) => { if (m.role !== "tool_feedback") appendEntryDOM(m, false, idx); });
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+function appendEntryDOM(m, isLive = false, msgIndex = -1) {
+  const scroll = document.getElementById("terminalScroll");
+  const wrap = document.createElement("div");
+  if (m.role === "user") {
+    wrap.className = "entry user-entry";
+    const line = document.createElement("div");
+    line.className = "user-line";
+    line.innerHTML = `<span class="user-chevron">&gt;</span><div class="user-text"></div>`;
+    line.querySelector(".user-text").textContent = m.content;
+    wrap.appendChild(line);
+    if (m.images && m.images.length > 0) {
+      const imgRow = document.createElement("div");
+      imgRow.className = "entry-images";
+      m.images.forEach(src => {
+        const img = document.createElement("img"); img.src = src;
+        img.onclick = () => openLightbox(src); imgRow.appendChild(img);
+      });
+      wrap.appendChild(imgRow);
+    }
+  } else {
+    wrap.className = "entry assistant-entry";
+    wrap.innerHTML = `<div class="assistant-row"><span class="bullet-dot ${isLive ? "pulse" : ""}">●</span><div class="assistant-content"><div class="thinking-slot"></div><div class="md-body"></div><div class="tool-slot"></div></div></div><div class="cooked-line"></div>`;
+    if (m.battle) wrap.querySelector(".md-body").innerHTML = renderBattleHTML(m.battle, msgIndex);
+    else {
+      if (m.reasoning) wrap.querySelector(".thinking-slot").innerHTML = `<details class="thinking-box"><summary>✻ Thinking…</summary><pre>${escapeHtml(m.reasoning)}</pre></details>`;
+      if (m.error) wrap.querySelector(".md-body").innerHTML = `<div class="error-banner">${escapeHtml(m.error)}</div>`;
+      else if (m.content) wrap.querySelector(".md-body").innerHTML = formatMarkdown(m.content);
+    }
+    if (m.toolAction) wrap.querySelector(".tool-slot").innerHTML = renderToolCardHTML(m.toolAction);
+    if (m.meta) wrap.querySelector(".cooked-line").innerHTML = `<span class="cooked-star">*</span> <span>${escapeHtml(m.meta)}</span>`;
+  }
+  scroll.appendChild(wrap);
+  scroll.scrollTop = scroll.scrollHeight;
+  return wrap;
+}
+
+function setHint(txt) { document.getElementById("statusHint").textContent = txt; }
+function setRunningUI(running) {
+  isGenerating = running;
+  const btn = document.getElementById("runBtn");
+  btn.textContent = running ? "Stop" : "Run";
+  btn.classList.toggle("stop", running);
+  if (running) setMascotState("thinking"); else resetIdleTimer();
+}
+function resolvePermission(allowed) {
+  if (pendingPermissionResolver) { const fn = pendingPermissionResolver; pendingPermissionResolver = null; fn(allowed); }
+}
+function askUserPermission() { return new Promise(resolve => { pendingPermissionResolver = resolve; }); }
+function handleRunOrStop() {
+  if (isGenerating) { resolvePermission(false); if (abortController) abortController.abort(); return; }
+  sendMessage();
+}
+function nowHHMM() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function extractToolCall(rawText) {
+  const match = rawText.match(/<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/i);
+  if (!match) return { cleanText: rawText, toolCall: null };
+  const cleanText = rawText.replace(match[0], "").trim();
+  const jsonStr = match[1].trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  try {
+    const parsed = JSON.parse(jsonStr);
+    if (parsed && parsed.tool) return { cleanText, toolCall: { tool: parsed.tool, args: parsed.args || {} } };
+  } catch (e) {}
+  return { cleanText: rawText, toolCall: null };
+}
+function stripIncompleteToolTag(text) {
+  const idx = text.indexOf("<tool_call>");
+  return idx !== -1 ? text.slice(0, idx).trim() : text;
+}
+
+function getFilteredSlash(val) {
+  if (!appState.settings || !appState.settings.enable_slash || !val.startsWith("/") || val.includes(" ")) return [];
+  const token = val.split(/\s+/)[0].toLowerCase();
+  return SLASH_COMMANDS.filter(c => c.cmd.startsWith(token));
+}
+
+function renderSlashPopup() {
+  const popup = document.getElementById("slashPopup");
+  const list = getFilteredSlash(document.getElementById("promptInput").value);
+  if (!list.length) { popup.classList.remove("open"); popup.innerHTML = ""; return; }
+  if (slashSelectedIndex >= list.length) slashSelectedIndex = 0;
+  popup.innerHTML = "";
+  list.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "slash-item" + (idx === slashSelectedIndex ? " selected" : "");
+    row.innerHTML = `<span class="slash-cmd">${item.cmd}</span><span class="slash-desc">${item.desc}</span>`;
+    row.onclick = () => applySlashChoice(item.cmd);
+    popup.appendChild(row);
+  });
+  popup.classList.add("open");
+}
+
+async function applySlashChoice(cmd) {
+  const input = document.getElementById("promptInput");
+  document.getElementById("slashPopup").classList.remove("open");
+  if (cmd === "/settings") { input.value = ""; openSettingsModal(); return; }
+  if (cmd === "/clear") {
+    input.value = "";
+    const chat = getActiveChat();
+    if (chat) { chat.messages = []; chat.title = "new session"; renderChatList(); renderTerminal(); persistState(); }
+    return;
+  }
+  if (cmd === "/export") { input.value = ""; await exportCurrentChat(); return; }
+  if (cmd === "/memory") {
+    input.value = "";
+    const res = await fetch("/api/memory", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+    const data = await res.json();
+    appendEntryDOM({ role: "assistant", content: data.text ? `**MEMORY.md:**\n\n${data.text}` : "Память пуста.", meta: "memory" });
+    return;
+  }
+  input.value = cmd + " "; input.focus();
+}
+
+async function exportCurrentChat() {
+  const chat = getActiveChat();
+  if (!chat || !chat.messages.length) return;
+  const res = await fetch("/api/export", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ chat }) });
+  const data = await res.json();
+  if (data.ok) setHint("Сохранено: " + data.path);
+}
+
+async function streamSingleModel({ prov, model, apiMessages, signal, onReasoning, onContent, onError }) {
+  const s = appState.settings || {};
+  const res = await fetch("/api/chat", {
+    method: "POST", headers: apiHeaders(), signal,
+    body: JSON.stringify({
+      base_url: prov.base_url, api_key: prov.api_key, model, messages: apiMessages,
+      temperature: getTempValue(),
+      reasoning_level: s.enable_reasoning_level !== false ? (s.reasoning_level || "medium") : "",
+      offline_fallback: !!s.enable_offline_fallback
+    })
+  });
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n\n");
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith("data: ")) continue;
+      const payload = JSON.parse(line.slice(6));
+      if (payload.error) { onError(payload.error); return; }
+      if (payload.reasoning) onReasoning(payload.reasoning);
+      if (payload.content) onContent(payload.content);
+    }
+  }
+}
+
+async function runBattleArena(chat, memText) {
+  const s = appState.settings || {};
+  const activeProv = getActiveProvider();
+  const rawList = s.battle_fighters && s.battle_fighters.length ? s.battle_fighters : [];
+  const fighters = [];
+  rawList.forEach(entry => {
+    const [pid, mid] = entry.split("::");
+    const p = appState.providers.find(x => x.id === pid);
+    if (p && mid) fighters.push({ prov: p, model: mid, shortModel: mid.split("/").pop(), provName: p.name });
+  });
+  if (fighters.length < 2) {
+    (activeProv.models || []).slice(0, 3).forEach(m => fighters.push({ prov: activeProv, model: m, shortModel: m.split("/").pop(), provName: activeProv.name }));
+  }
+
+  const liveWrap = appendEntryDOM({ role: "assistant", content: "" }, true);
+  const bodyEl = liveWrap.querySelector(".md-body");
+  const dotEl = liveWrap.querySelector(".bullet-dot");
+  const cookedEl = liveWrap.querySelector(".cooked-line");
+  const startTime = performance.now();
+  abortController = new AbortController();
+
+  const baseMessages = [{ role: "system", content: buildSystemPrompt(memText, true) }];
+  chat.messages.forEach(m => {
+    if (m.role !== "tool_feedback" && !m.error && m.content) {
+      baseMessages.push({ role: m.role, content: m.content });
+    }
+  });
+
+  const battleState = {
+    fighters: fighters.map(f => ({ shortModel: f.shortModel, provName: f.provName, content: "", reasoning: "", error: "", meta: "⏳..." })),
+    judgeText: "", judgeModel: activeProv.selected_model.split("/").pop(), winnerIndex: -1
+  };
+  const renderLive = () => {
+    bodyEl.innerHTML = renderBattleHTML(battleState, chat.messages.length);
+    document.getElementById("terminalScroll").scrollTop = document.getElementById("terminalScroll").scrollHeight;
+  };
+  renderLive();
+
+  await Promise.all(fighters.map(async (f, idx) => {
+    const fStart = performance.now();
+    try {
+      await streamSingleModel({
+        prov: f.prov, model: f.model, apiMessages: baseMessages, signal: abortController.signal,
+        onReasoning: c => { battleState.fighters[idx].reasoning += c; renderLive(); },
+        onContent: c => { battleState.fighters[idx].content += c; renderLive(); },
+        onError: err => { battleState.fighters[idx].error = err; battleState.fighters[idx].meta = "err"; renderLive(); }
+      });
+      if (!battleState.fighters[idx].error) {
+        battleState.fighters[idx].meta = `✓ ${((performance.now() - fStart) / 1000).toFixed(1)}s`;
+        renderLive();
+      }
+    } catch (e) {
+      battleState.fighters[idx].error = e.message; battleState.fighters[idx].meta = "stop"; renderLive();
+    }
+  }));
+
+  const valid = battleState.fighters.filter(f => f.content && !f.error);
+  if (s.battle_judge && valid.length >= 1 && !abortController.signal.aborted) {
+    const lastQ = chat.messages[chat.messages.length - 1].content;
+    const dump = battleState.fighters.map((f, i) => `Боец #${i + 1} (${f.shortModel}):\n${f.error || f.content}`).join("\n\n");
+    try {
+      await streamSingleModel({
+        prov: activeProv, model: activeProv.selected_model, signal: abortController.signal,
+        apiMessages: [
+          { role: "system", content: "Ты — Судья в Битве ИИ. Сравни ответы, назови лучшего и дай итоговый верный ответ на русском." },
+          { role: "user", content: `Вопрос:\n${lastQ}\n\nОтветы:\n${dump}` }
+        ],
+        onReasoning: () => {},
+        onContent: c => { battleState.judgeText += c; renderLive(); },
+        onError: err => { battleState.judgeText = "Ошибка судьи: " + err; renderLive(); }
+      });
+    } catch (e) {}
+  }
+
+  dotEl.classList.remove("pulse");
+  const metaLine = `Battle ${Math.max(1, Math.round((performance.now() - startTime) / 1000))}s · done ${nowHHMM()}`;
+  cookedEl.innerHTML = `<span class="cooked-star">*</span> <span>${metaLine}</span>`;
+  chat.messages.push({ role: "assistant", content: battleState.judgeText || (valid[0] ? valid[0].content : ""), battle: battleState, meta: metaLine });
+  await persistState();
+  playDoneChime(false);
+}
+
+function pruneOldImagesInChat(chat) {
+  chat.messages.forEach(m => {
+    if (m.role === "user" && m.images && m.images.length > 0) m.images = [];
+    if (m.role === "tool_feedback" && m.images && m.images.length > 0) m.images = [];
+    if (m.toolAction && m.toolAction.screenshot_url) delete m.toolAction.screenshot_url;
+  });
+}
+
+async function sendMessage() {
+  const input = document.getElementById("promptInput");
+  document.getElementById("slashPopup").classList.remove("open");
+  let text = input.value.trim();
+  const imagesToSend = [...pendingImages];
+  if (!text && imagesToSend.length === 0) return;
+
+  resetIdleTimer();
+  untrustedWebSeen = false;
+  const s = appState.settings || {};
+
+  if (s.enable_slash !== false && text.startsWith("/")) {
+    const parts = text.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const rest = parts.slice(1).join(" ").trim();
+    if (cmd === "/settings") { input.value = ""; openSettingsModal(); return; }
+    if (cmd === "/clear") { input.value = ""; await applySlashChoice("/clear"); return; }
+    if (cmd === "/export") { input.value = ""; await exportCurrentChat(); return; }
+    if (cmd === "/memory") { input.value = ""; await applySlashChoice("/memory"); return; }
+    if (cmd === "/sys") text = "Проверь нагрузку CPU, GPU, ОЗУ и диски и выведи топ-5 процессов.";
+    else if (cmd === "/index") {
+      const iRes = await fetch("/api/index_search", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ folder: WORK_DIR, query: rest }) });
+      const iData = await iRes.json();
+      input.value = "";
+      appendEntryDOM({ role: "assistant", content: iData.output || "Готово", meta: "index" });
+      return;
+    } else if (cmd === "/screen") {
+      const sRes = await fetch("/api/screenshot", { method: "POST", headers: apiHeaders() });
+      const sData = await sRes.json();
+      if (sData.ok && sData.image) { imagesToSend.push(sData.image); text = rest || "Что на экране?"; }
+      else { setHint("Ошибка скриншота"); return; }
+    }
+  }
+
+  if (s.enable_clipboard_tag !== false && /@clip\b/i.test(text)) {
+    try {
+      const cRes = await fetch("/api/clipboard", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+      const cData = await cRes.json();
+      text = text.replace(/@clip\b/gi, `\n\`\`\`\n${cData.text || "(пусто)"}\n\`\`\`\n`);
+    } catch (e) {}
+  }
+
+  if (/@folder\s+([^\s]+)/i.test(text)) {
+    const m = text.match(/@folder\s+([^\s]+)/i);
+    if (m) {
+      const fRes = await fetch("/api/folder", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ path: m[1] }) });
+      const fData = await fRes.json();
+      text = text.replace(m[0], `\n\`\`\`\n${fData.tree || ""}\n\`\`\`\n`);
+    }
+  }
+
+  const prov = getActiveProvider();
+  if (!prov || !prov.base_url) { openApiModal(); return; }
+
+  const chat = getActiveChat();
+  if (!chat.messages.length) { chat.title = text.slice(0, 30) + (text.length > 30 ? "…" : ""); renderChatList(); }
+
+  pruneOldImagesInChat(chat);
+
+  const userMsg = { role: "user", content: text || "Опиши изображение", images: imagesToSend };
+  chat.messages.push(userMsg);
+  input.value = ""; input.style.height = "23px"; pendingImages = []; renderPendingImages();
+  appendEntryDOM(userMsg);
+  setRunningUI(true);
+
+  let memText = "";
+  if (s.enable_memory !== false) {
+    try {
+      const mr = await fetch("/api/memory", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+      memText = (await mr.json()).text || "";
+    } catch (e) {}
+  }
+
+  if (s.enable_battle && s.battle_active) {
+    try { await runBattleArena(chat, memText); } finally { setRunningUI(false); }
+    return;
+  }
+
+  const swarmStages = (s.enable_swarm && s.swarm_active)
+    ? [
+        { role: "architect", label: "🐝 Архитектор", prompt: "Составь краткий план реализации и проверки для задачи выше." },
+        { role: "coder", label: "🐝 Кодер", prompt: "Выполни план и напиши/обнови нужный код через инструменты." },
+        { role: "tester", label: "🐝 Тестировщик", prompt: "Проверь результат выполнения и сообщи итог." }
+      ]
+    : [{ role: "", label: "", prompt: "" }];
+
+  let aborted = false;
+
+  for (const stage of swarmStages) {
+    if (aborted) break;
+    if (stage.prompt) {
+      const stageMsg = { role: "user", content: `${stage.label}: ${stage.prompt}`, images: [] };
+      chat.messages.push(stageMsg);
+      appendEntryDOM(stageMsg);
+    }
+
+    let stageFailed = false;
+    const MAX_STEPS = 8;
+    for (let step = 0; step < MAX_STEPS; step++) {
+      const liveWrap = appendEntryDOM({ role: "assistant", content: "" }, true);
+      const bodyEl = liveWrap.querySelector(".md-body");
+      const thinkingSlot = liveWrap.querySelector(".thinking-slot");
+      const toolSlot = liveWrap.querySelector(".tool-slot");
+      const dotEl = liveWrap.querySelector(".bullet-dot");
+      const cookedEl = liveWrap.querySelector(".cooked-line");
+
+      const startTime = performance.now();
+      abortController = new AbortController();
+      let fullContent = "", fullReasoning = "", errorText = "";
+
+      const apiMessages = [{ role: "system", content: buildSystemPrompt(memText, false, stage.role) }];
+      chat.messages.forEach(m => {
+        if (m.role === "user" && m.images && m.images.length > 0) {
+          const parts = [{ type: "text", text: m.content }];
+          m.images.forEach(url => parts.push({ type: "image_url", image_url: { url } }));
+          apiMessages.push({ role: "user", content: parts });
+        } else if (m.role === "tool_feedback") {
+          if (m.images && m.images.length > 0) {
+            const parts = [{ type: "text", text: m.content }];
+            m.images.forEach(url => parts.push({ type: "image_url", image_url: { url } }));
+            apiMessages.push({ role: "user", content: parts });
+          } else apiMessages.push({ role: "user", content: m.content });
+        } else if (!m.error && (m.rawContent || m.content)) {
+          apiMessages.push({ role: m.role, content: m.rawContent || m.content });
+        }
+      });
+
+      try {
+        await streamSingleModel({
+          prov, model: prov.selected_model, apiMessages, signal: abortController.signal,
+          onReasoning: c => {
+            fullReasoning += c;
+            thinkingSlot.innerHTML = `<details class="thinking-box" open><summary>✻ Thinking…</summary><pre>${escapeHtml(fullReasoning)}</pre></details>`;
+          },
+          onContent: c => {
+            fullContent += c;
+            if (fullContent.includes("```")) setMascotState("coding");
+            const vis = stripIncompleteToolTag(fullContent);
+            bodyEl.innerHTML = vis ? formatMarkdown(vis) : "";
+          },
+          onError: err => { errorText = err; bodyEl.innerHTML = `<div class="error-banner">${escapeHtml(err)}</div>`; setMascotState("error"); }
+        });
+      } catch (err) {
+        aborted = true;
+        errorText = err.name === "AbortError" ? "Прервано" : err.message;
+        if (!fullContent) bodyEl.innerHTML = `<div class="error-banner">${escapeHtml(errorText)}</div>`;
+      } finally {
+        dotEl.classList.remove("pulse");
+      }
+
+      const elapsedSec = Math.max(0.2, (performance.now() - startTime) / 1000);
+      const approxTokens = Math.max(1, Math.round((fullContent.length + fullReasoning.length) / 3.5));
+      const metaLine = (s.enable_tok_stats !== false)
+        ? `Cooked for ${Math.max(1, Math.round(elapsedSec))}s · ~${approxTokens} tok (${Math.round(approxTokens / elapsedSec)} tok/s) · done ${nowHHMM()}`
+        : `Cooked for ${Math.max(1, Math.round(elapsedSec))}s · done ${nowHHMM()}`;
+      cookedEl.innerHTML = `<span class="cooked-star">*</span> <span>${metaLine}</span>`;
+
+      const { cleanText, toolCall } = extractToolCall(fullContent);
+      bodyEl.innerHTML = cleanText ? formatMarkdown(cleanText) : (errorText ? `<div class="error-banner">${escapeHtml(errorText)}</div>` : "");
+
+      const assistantRecord = { role: "assistant", content: cleanText, rawContent: fullContent, reasoning: fullReasoning, error: cleanText ? "" : errorText, meta: metaLine };
+      if (!toolCall || appState.access_mode === "chat" || aborted || errorText) {
+        if (cleanText || fullReasoning || errorText) { chat.messages.push(assistantRecord); await persistState(); }
+        if (errorText && !cleanText) stageFailed = true;
+        break;
+      }
+
+      setMascotState("pcwork");
+      const mustAsk = (appState.access_mode === "ask") || untrustedWebSeen;
+      const toolAction = { tool: toolCall.tool, args: toolCall.args, status: mustAsk ? "ask" : "running", output: "" };
+      assistantRecord.toolAction = toolAction;
+      toolSlot.innerHTML = renderToolCardHTML(toolAction);
+
+      let allowed = true;
+      if (mustAsk) allowed = await askUserPermission();
+      if (!allowed) {
+        toolAction.status = "denied"; toolAction.output = "Отклонено пользователем.";
+        toolSlot.innerHTML = renderToolCardHTML(toolAction);
+        chat.messages.push(assistantRecord);
+        chat.messages.push({ role: "tool_feedback", content: `<tool_result tool="${toolCall.tool}" status="denied">Отклонено пользователем.</tool_result>` });
+        await persistState(); continue;
+      }
+
+      toolAction.status = "running";
+      toolSlot.innerHTML = renderToolCardHTML(toolAction);
+      let feedbackImages = [];
+      try {
+        const execRes = await fetch("/api/exec", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ tool: toolCall.tool, args: toolCall.args }) });
+        const execData = await execRes.json();
+        toolAction.status = execData.ok ? "ok" : "err";
+        toolAction.output = execData.output || "";
+        if (execData.from_web) untrustedWebSeen = true;
+        if (execData.backup_path) { toolAction.backup_path = execData.backup_path; }
+        if (execData.image_data_url) { toolAction.screenshot_url = execData.image_data_url; feedbackImages.push(execData.image_data_url); }
+      } catch (e) { toolAction.status = "err"; toolAction.output = e.message; }
+
+      toolSlot.innerHTML = renderToolCardHTML(toolAction);
+      chat.messages.push(assistantRecord);
+      chat.messages.push({ role: "tool_feedback", content: `<tool_result tool="${toolCall.tool}" status="${toolAction.status}">\n${toolAction.output}\n</tool_result>`, images: feedbackImages });
+      await persistState();
+    }
+    if (stageFailed) break;
+  }
+
+  setRunningUI(false);
+  playDoneChime(false);
+}
+
+const promptInput = document.getElementById("promptInput");
+promptInput.addEventListener("input", function () {
+  resetIdleTimer();
+  this.style.height = "23px";
+  this.style.height = Math.min(this.scrollHeight, 190) + "px";
+  renderSlashPopup();
+});
+promptInput.addEventListener("keydown", function (e) {
+  resetIdleTimer();
+  const slashList = getFilteredSlash(this.value);
+  if (slashList.length > 0) {
+    if (e.key === "ArrowDown") { e.preventDefault(); slashSelectedIndex = (slashSelectedIndex + 1) % slashList.length; renderSlashPopup(); return; }
+    if (e.key === "ArrowUp") { e.preventDefault(); slashSelectedIndex = (slashSelectedIndex - 1 + slashList.length) % slashList.length; renderSlashPopup(); return; }
+    if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) { e.preventDefault(); applySlashChoice(slashList[slashSelectedIndex].cmd); return; }
+  }
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!isGenerating) sendMessage(); }
+  else if (e.key === "Tab" && e.shiftKey) { e.preventDefault(); cycleAccessMode(); }
+});
+promptInput.addEventListener("paste", async function (e) {
+  const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+  const imgs = [];
+  for (const it of items) if (it.type.startsWith("image/")) imgs.push(it.getAsFile());
+  if (imgs.length) { e.preventDefault(); await handleFiles(imgs); }
+});
+
+let chatFontSize = Number(localStorage.getItem("kasper_font_size")) || 13.5;
+const zoomStyleEl = document.createElement("style");
+document.head.appendChild(zoomStyleEl);
+function applyChatZoom(size) {
+  chatFontSize = Math.min(26, Math.max(10, Math.round(size * 10) / 10));
+  const codeSize = Math.max(9, Math.round((chatFontSize - 1) * 10) / 10);
+  zoomStyleEl.textContent = `#terminalScroll, #promptInput { font-size: ${chatFontSize}px !important; } .code-block pre, .md-body code, .tool-cmd { font-size: ${codeSize}px !important; }`;
+  localStorage.setItem("kasper_font_size", chatFontSize);
+}
+applyChatZoom(chatFontSize);
+
+document.addEventListener("wheel", (e) => {
+  if (e.ctrlKey) { e.preventDefault(); applyChatZoom(chatFontSize + (e.deltaY < 0 ? 1 : -1)); }
+}, { passive: false });
+
+document.addEventListener("keydown", (e) => {
+  resetIdleTimer();
+  if (pendingPermissionResolver) {
+    if (e.key === "Enter") { e.preventDefault(); resolvePermission(true); return; }
+    if (e.key === "Escape") { e.preventDefault(); resolvePermission(false); return; }
+  }
+  if (!e.ctrlKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "b") { e.preventDefault(); toggleSidebar(); }
+  else if (e.key === "=" || e.key === "+") { e.preventDefault(); applyChatZoom(chatFontSize + 1); }
+  else if (e.key === "-") { e.preventDefault(); applyChatZoom(chatFontSize - 1); }
+  else if (e.key === "0") { e.preventDefault(); applyChatZoom(13.5); }
+});
+
+init();
+</script>
+</body>
+</html>

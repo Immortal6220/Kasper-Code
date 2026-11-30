@@ -1,0 +1,12 @@
+kasper_chats.json
+claude_chats.json
+Kasper.exe
+mascot.ico
+kasper_index.db
+MEMORY.md
+backups/
+exports/
+plugins/
+build_temp/
+__pycache__/
+*.spec
