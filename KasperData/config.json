@@ -1,0 +1,134 @@
+{
+  "active_provider_id": "nvidia",
+  "access_mode": "ask",
+  "settings": {
+    "enable_swarm": false,
+    "swarm_active": false,
+    "enable_canvas": true,
+    "enable_battle": true,
+    "battle_active": false,
+    "battle_judge": true,
+    "battle_fighters": [
+      "nvidia::nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "nvidia::deepseek-ai/deepseek-v4.1-flash",
+      "nvidia::qwen/qwen3-next-80b-a3b-instruct"
+    ],
+    "enable_reasoning_level": true,
+    "reasoning_level": "high",
+    "enable_profile_switch": true,
+    "chat_profile": "everyday",
+    "temperature": 0.35,
+    "enable_memory": true,
+    "enable_code_runner": true,
+    "enable_doc_reader": true,
+    "enable_clipboard_tag": true,
+    "enable_smart_index": true,
+    "enable_plugins": true,
+    "disabled_plugins": [],
+    "ru_thinking": true,
+    "enable_screenshot": true,
+    "enable_gui_control": false,
+    "enable_backups": true,
+    "enable_clipboard_watcher": false,
+    "enable_web": true,
+    "enable_telegram": true,
+    "tg_token": "9244064133:AAEsJbZU9Azw8G_MW-rGs6EXYqLqssBIYiw",
+    "tg_chat_id": "1376871788",
+    "enable_smart_bypass": true,
+    "nim_relay_url": "https://kasper-nim.ilnazmullayanov18.workers.dev/",
+    "proxy_url": "",
+    "minimize_to_tray": true,
+    "enable_emotions": true,
+    "theme": "amber",
+    "font_family": "'Cascadia Code', 'JetBrains Mono', monospace",
+    "enable_tok_stats": true,
+    "enable_slash": true,
+    "enable_macros": true,
+    "enable_sound": true,
+    "enable_offline_fallback": true
+  },
+  "macros": [
+    {
+      "label": "⚡ Нагрузка ПК",
+      "prompt": "/sys"
+    },
+    {
+      "label": "👁 Экран",
+      "prompt": "/screen"
+    },
+    {
+      "label": "🧹 Очистить кэш",
+      "prompt": "Проверь временные файлы (%TEMP%) и предложи безопасную очистку."
+    },
+    {
+      "label": "🌐 Пинг и сеть",
+      "prompt": "Проверь пинг до 8.8.8.8 и 1.1.1.1 и покажи активные сетевые соединения."
+    }
+  ],
+  "providers": [
+    {
+      "id": "nvidia",
+      "name": "NVIDIA NIM",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "api_key": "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",
+      "selected_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "models": [
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "deepseek-ai/deepseek-v4.1-flash",
+        "qwen/qwen3-next-80b-a3b-instruct"
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "api_key": "",
+      "selected_model": "gemini-3.5-flash-lite",
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro"
+      ]
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key": "",
+      "selected_model": "qwen/qwen3-coder:free",
+      "models": [
+        "qwen/qwen3-coder:free",
+        "deepseek/deepseek-r1:free",
+        "google/gemma-3-27b-it:free"
+      ]
+    },
+    {
+      "id": "groq",
+      "name": "Groq",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key": "",
+      "selected_model": "llama-3.3-70b-versatile",
+      "models": [
+        "llama-3.3-70b-versatile",
+        "meta-llama/llama-4-scout-17b-16e-instruct"
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Local Offline (Ollama)",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "api_key": "ollama",
+      "selected_model": "gemma4:e4b",
+      "models": [
+        "gemma4:e4b",
+        "qwen3:8b",
+        "llama3.2"
+      ]
+    }
+  ],
+  "chat_order": [
+    "chat_1796143558030"
+  ]
+}
