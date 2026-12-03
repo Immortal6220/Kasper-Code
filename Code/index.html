@@ -1,0 +1,4267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kasper Code</title>
+<link rel="icon" type="image/png" href="__MASCOT_DATA_URI__" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" />
+<style>
+  :root {
+    --bg: #1B1B1E;
+    --sidebar: #141416;
+    --surface: #232327;
+    --surface-hover: #2B2B30;
+    --border: #323238;
+    --rule: #3E3E46;
+    --accent: #D97757;
+    --accent-soft: rgba(217, 119, 87, 0.14);
+    --cyan: #4EE2FF;
+    --gold: #F5A623;
+    --pink: #FF5CA8;
+    --text: #ECECEF;
+    --text-dim: #9A9AA4;
+    --text-muted: #666670;
+    --code-bg: #131315;
+    --danger: #F26464;
+    --ok: #5BD68D;
+    --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    --font-weight: 400;
+    --font-weight-bold: 700;
+    --zoom-scale: 1;
+  }
+
+  /* 19 цветовых тем */
+  body.theme-matrix {
+    --bg: #0C100D; --sidebar: #080B09; --surface: #121A14; --surface-hover: #18241B;
+    --border: #1F3324; --rule: #28422E; --accent: #39FF88; --accent-soft: rgba(57, 255, 136, 0.13);
+    --cyan: #72FFBA; --gold: #C8FF57; --code-bg: #070A08;
+  }
+
+  body.theme-dracula {
+    --bg: #191824; --sidebar: #13121C; --surface: #222030; --surface-hover: #2B293D;
+    --border: #36334D; --rule: #444061; --accent: #BD93F9; --accent-soft: rgba(189, 147, 249, 0.15);
+    --cyan: #8BE9FD; --gold: #FFB86C; --pink: #FF79C6; --code-bg: #111019;
+  }
+
+  body.theme-oled {
+    --bg: #000000; --sidebar: #060607; --surface: #0F0F12; --surface-hover: #17171C;
+    --border: #222228; --rule: #2E2E36; --accent: #D97757; --code-bg: #08080A;
+  }
+
+  body.theme-cyberpunk {
+    --bg: #0D0E1A; --sidebar: #080912; --surface: #15172B; --surface-hover: #1E213D;
+    --border: #2B2F54; --rule: #3B4070; --accent: #FCEE09; --accent-soft: rgba(252, 238, 9, 0.14);
+    --cyan: #00F0FF; --gold: #FF9E00; --pink: #FF2A6D; --code-bg: #070810;
+  }
+
+  body.theme-nord {
+    --bg: #242933; --sidebar: #1E222A; --surface: #2E3440; --surface-hover: #3B4252;
+    --border: #434C5E; --rule: #4C566A; --accent: #88C0D0; --accent-soft: rgba(136, 192, 208, 0.15);
+    --cyan: #8FBCBB; --gold: #EBCB8B; --pink: #B48EAD; --text: #ECEFF4; --code-bg: #1B1F27;
+  }
+
+  body.theme-monokai {
+    --bg: #22231E; --sidebar: #1A1B17; --surface: #2D2E27; --surface-hover: #383930;
+    --border: #46473D; --rule: #55564A; --accent: #A6E22E; --accent-soft: rgba(166, 226, 46, 0.14);
+    --cyan: #66D9EF; --gold: #FD971F; --pink: #F92672; --code-bg: #161713;
+  }
+
+  body.theme-tokyo {
+    --bg: #1A1B26; --sidebar: #16161E; --surface: #24283B; --surface-hover: #2F3549;
+    --border: #3B4261; --rule: #414868; --accent: #7AA2F7; --accent-soft: rgba(122, 162, 247, 0.15);
+    --cyan: #7DCFFF; --gold: #E0AF68; --pink: #BB9AF7; --text: #C0CAF5; --code-bg: #13141C;
+  }
+
+  body.theme-gruvbox {
+    --bg: #1D2021; --sidebar: #17191A; --surface: #282828; --surface-hover: #32302F;
+    --border: #3C3836; --rule: #504945; --accent: #FE8019; --accent-soft: rgba(254, 128, 25, 0.15);
+    --cyan: #8EC07C; --gold: #FABD2F; --pink: #D3869B; --text: #EBDBB2; --code-bg: #141617;
+  }
+
+  body.theme-solarized {
+    --bg: #002B36; --sidebar: #00212B; --surface: #073642; --surface-hover: #0C4352;
+    --border: #164C5B; --rule: #215D6E; --accent: #2AA198; --accent-soft: rgba(42, 161, 152, 0.16);
+    --cyan: #268BD2; --gold: #B58900; --pink: #D33682; --text: #EEE8D5; --code-bg: #001E26;
+  }
+
+  body.theme-synthwave {
+    --bg: #1A102B; --sidebar: #130B21; --surface: #26183D; --surface-hover: #322052;
+    --border: #462D70; --rule: #593A8E; --accent: #FF7EDB; --accent-soft: rgba(255, 126, 219, 0.16);
+    --cyan: #36F9F6; --gold: #FEDE5D; --pink: #FF2E97; --code-bg: #11091E;
+  }
+
+  body.theme-catppuccin {
+    --bg: #1E1E2E; --sidebar: #181825; --surface: #28283D; --surface-hover: #313244;
+    --border: #45475A; --rule: #585B70; --accent: #CBA6F7; --accent-soft: rgba(203, 166, 247, 0.15);
+    --cyan: #89DCEB; --gold: #F9E2AF; --pink: #F5C2E7; --text: #CDD6F4; --code-bg: #141420;
+  }
+
+  body.theme-crimson {
+    --bg: #140D0F; --sidebar: #0E080A; --surface: #1F1316; --surface-hover: #2B1A1F;
+    --border: #3D232A; --rule: #522E38; --accent: #FF4D6D; --accent-soft: rgba(255, 77, 109, 0.15);
+    --cyan: #FF8FA3; --gold: #FFB703; --pink: #FF758F; --code-bg: #0B0608;
+  }
+
+  body.theme-arctic {
+    --bg: #0F172A; --sidebar: #0B1120; --surface: #1E293B; --surface-hover: #273549;
+    --border: #334155; --rule: #475569; --accent: #38BDF8; --accent-soft: rgba(56, 189, 248, 0.15);
+    --cyan: #22D3EE; --gold: #FBBF24; --pink: #F472B6; --text: #F1F5F9; --code-bg: #090E1A;
+  }
+
+  body.theme-royal {
+    --bg: #15121E; --sidebar: #0F0D16; --surface: #201C2E; --surface-hover: #2A253D;
+    --border: #3D3559; --rule: #504675; --accent: #F4C430; --accent-soft: rgba(244, 196, 48, 0.15);
+    --cyan: #A78BFA; --gold: #FBBF24; --pink: #F472B6; --text: #F3E8FF; --code-bg: #0D0B14;
+  }
+
+  body.theme-forest {
+    --bg: #101914; --sidebar: #0B120E; --surface: #18261E; --surface-hover: #203328;
+    --border: #2B4536; --rule: #385946; --accent: #4ADE80; --accent-soft: rgba(74, 222, 128, 0.14);
+    --cyan: #2DD4BF; --gold: #FACC15; --pink: #FB7185; --text: #ECFDF5; --code-bg: #080E0B;
+  }
+
+  body.theme-ocean {
+    --bg: #0A151F; --sidebar: #070F17; --surface: #112233; --surface-hover: #172E45;
+    --border: #1F3F5E; --rule: #2A527A; --accent: #00E5FF; --accent-soft: rgba(0, 229, 255, 0.14);
+    --cyan: #64FFDA; --gold: #FFD166; --pink: #FF6B6B; --text: #E0F7FA; --code-bg: #050C12;
+  }
+
+  body.theme-crt {
+    --bg: #141008; --sidebar: #0D0A05; --surface: #1F190D; --surface-hover: #2B2312;
+    --border: #42351A; --rule: #594823; --accent: #FFB000; --accent-soft: rgba(255, 176, 0, 0.15);
+    --cyan: #FFD54F; --gold: #FF8F00; --pink: #FF7043; --text: #FFE082; --code-bg: #0A0804;
+  }
+
+  body.theme-paper {
+    --bg: #F5F5F7; --sidebar: #EAEAEF; --surface: #FFFFFF; --surface-hover: #E2E2E8;
+    --border: #D2D2DC; --rule: #C2C2CE; --accent: #C85A32; --accent-soft: rgba(200, 90, 50, 0.12);
+    --cyan: #0077B6; --gold: #B07D00; --pink: #C9184A; --text: #1C1C22; --text-dim: #52525E;
+    --text-muted: #7C7C8A; --code-bg: #EFEFF4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-weight: var(--font-weight);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    font-size: 13.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--rule); }
+
+  /* ==================== Анимации маскота Каспера ==================== */
+  .pixel-img {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    user-select: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: filter 0.25s ease, opacity 0.3s ease;
+  }
+
+  .mascot-wrap {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transform-origin: center bottom;
+  }
+
+  .mascot-glasses,
+  .mascot-zzz,
+  .mascot-sparkle,
+  .mascot-blink {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+  }
+
+  .mascot-wrap.coding .mascot-glasses {
+    display: block;
+    top: 38%;
+    left: 48%;
+    width: 32%;
+    height: 24%;
+    border: max(1.5px, calc(2px * var(--zoom-scale))) solid #04032C;
+    border-radius: 3px;
+    background: rgba(78, 226, 255, 0.32);
+    box-shadow: 0 0 6px rgba(78, 226, 255, 0.55);
+  }
+
+  .mascot-wrap.idle { animation: mascotBreathe 3.2s infinite ease-in-out; }
+  .mascot-wrap.thinking { animation: mascotThink 0.85s infinite ease-in-out; }
+
+  .mascot-wrap.thinking .mascot-sparkle {
+    display: block;
+    top: -10%;
+    right: -8%;
+    font-size: calc(13px * var(--zoom-scale));
+    color: var(--gold);
+    animation: sparkleSpin 1.1s infinite linear;
+  }
+
+  .mascot-wrap.coding { animation: mascotCodeType 0.42s infinite alternate ease-in-out; }
+  .mascot-wrap.pcwork { animation: mascotPcWork 0.75s infinite ease-in-out; }
+  .mascot-wrap.pcwork .pixel-img { filter: drop-shadow(0 0 10px rgba(255, 214, 68, 0.9)); }
+  .mascot-wrap.happy { animation: mascotHappy 0.65s ease-out 2; }
+  .mascot-wrap.error { animation: mascotShake 0.4s ease-in-out 2; }
+  .mascot-wrap.error .pixel-img { filter: hue-rotate(-45deg) saturate(1.5); }
+
+  .mascot-wrap.sleep .pixel-img {
+    opacity: 0.65;
+    transform: translateY(2px) rotate(-6deg);
+  }
+
+  .mascot-wrap.sleep .mascot-zzz {
+    display: block;
+    top: -10%;
+    right: -8%;
+    font-size: calc(11px * var(--zoom-scale));
+    font-weight: 700;
+    color: var(--cyan);
+    animation: zzzFloat 1.8s infinite ease-in-out;
+  }
+
+  @keyframes mascotBreathe {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-2.5px) scaleY(1.035); }
+  }
+  @keyframes mascotThink {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-5px) rotate(-6deg); }
+    75% { transform: translateY(-5px) rotate(6deg); }
+  }
+  @keyframes mascotCodeType {
+    0% { transform: translateY(0) scaleX(1.04) scaleY(0.96); }
+    100% { transform: translateY(-3px) scaleX(0.97) scaleY(1.03); }
+  }
+  @keyframes mascotPcWork {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.09) rotate(4deg); }
+  }
+  @keyframes mascotHappy {
+    0%, 100% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-11px) scale(1.09, 0.93); }
+    60% { transform: translateY(-4px) rotate(-7deg); }
+    80% { transform: translateY(-4px) rotate(7deg); }
+  }
+  @keyframes mascotShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px) rotate(-4deg); }
+    75% { transform: translateX(5px) rotate(4deg); }
+  }
+  @keyframes sparkleSpin {
+    0% { transform: scale(0.8) rotate(0deg); opacity: 0.5; }
+    50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+    100% { transform: scale(0.8) rotate(360deg); opacity: 0.5; }
+  }
+  @keyframes zzzFloat {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  .thinking-summary-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    vertical-align: middle;
+  }
+  .mini-kasper-stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mini-kasper-dancer {
+    width: calc(26px * var(--zoom-scale));
+    height: calc(26px * var(--zoom-scale));
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    transform-origin: center bottom;
+    animation: miniKasperDance 0.65s infinite ease-in-out;
+  }
+  .mini-kasper-dancer.paused {
+    animation: none;
+    opacity: 0.85;
+  }
+  .mini-music-note {
+    font-size: calc(12px * var(--zoom-scale));
+    color: var(--cyan);
+    animation: noteBounce 0.65s infinite alternate ease-in-out;
+  }
+  .mini-kasper-dancer.paused + .mini-music-note {
+    display: none;
+  }
+  @keyframes miniKasperDance {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+    20% { transform: translateY(-5px) rotate(-14deg) scale(0.93, 1.08); }
+    40% { transform: translateY(0) rotate(0deg) scale(1.09, 0.91); }
+    60% { transform: translateY(-6px) rotate(14deg) scale(0.93, 1.08); }
+    80% { transform: translateY(0) rotate(0deg) scale(1.07, 0.93); }
+  }
+  @keyframes noteBounce {
+    0% { transform: translateY(1px) scale(0.9); opacity: 0.55; }
+    100% { transform: translateY(-5px) scale(1.2); opacity: 1; }
+  }
+
+  /* ==================== Ползунок управления размышлениями ==================== */
+  .reasoning-slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: var(--text);
+  }
+  .reasoning-slider-wrap.hidden { display: none; }
+  .reasoning-slider-wrap input[type="range"] {
+    width: 72px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 14px;
+  }
+  .reasoning-val {
+    min-width: 34px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  /* ==================== Выпадающее меню «☰» ==================== */
+  .top-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+  .top-dropdown {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 230px;
+    background: var(--sidebar); border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 90;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+  }
+  .top-dropdown.open { display: flex; }
+  .menu-drop-item {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 5px; font-family: inherit; font-size: 11.5px;
+    cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .menu-drop-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .menu-drop-item.hidden { display: none; }
+  .menu-drop-item.active-cyan { border-color: var(--cyan); color: var(--cyan); }
+  .menu-drop-item.active-ok { border-color: var(--ok); color: var(--ok); }
+  .menu-drop-item.active-pink { border-color: var(--pink); color: var(--pink); font-weight: 700; }
+  .menu-drop-item.active-gold { border-color: var(--gold); color: var(--gold); font-weight: 700; }
+  .menu-drop-sep { height: 1px; background: var(--border); margin: 3px 0; }
+  .menu-drop-sep.hidden { display: none; }
+
+  .sidebar {
+    width: 248px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.18s ease;
+  }
+  .sidebar.collapsed { width: 0; border-right: none; overflow: hidden; }
+  .side-top { padding: 12px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
+  .new-chat-btn {
+    flex: 1; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600;
+    border-radius: 6px; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 7px;
+  }
+  .new-chat-btn span { color: var(--accent); font-weight: 700; }
+  .new-chat-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  .search-wrap { padding: 8px 12px 4px; }
+  .search-input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 9px; border-radius: 5px; font-family: inherit; font-size: 11.5px;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+
+  .chat-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
+  .chat-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
+    margin-bottom: 3px; border-radius: 6px; cursor: pointer; color: var(--text-dim);
+    border: 1px solid transparent; gap: 6px;
+  }
+  .chat-item:hover { background: var(--surface); color: var(--text); }
+  .chat-item.active { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .chat-item.active::before { content: "›"; color: var(--accent); font-weight: 700; }
+  .chat-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; flex: 1; }
+  .del-chat {
+    background: none; border: none; color: var(--text-muted); cursor: pointer;
+    font-family: inherit; font-size: 13px; padding: 0 4px; opacity: 0;
+  }
+  .chat-item:hover .del-chat { opacity: 1; }
+  .del-chat:hover { color: var(--danger); }
+
+  .side-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .api-manage-btn {
+    width: 100%; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; font-family: inherit; font-size: 11.5px;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  }
+  .api-manage-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .status-dot.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .status-dot.no { background: var(--danger); }
+
+  .workspace { flex: 1; display: flex; min-width: 0; height: 100vh; overflow: hidden; }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 380px; background: var(--bg); }
+
+  .canvas-panel {
+    width: 0; border-left: 0 solid var(--border); background: var(--sidebar);
+    display: flex; flex-direction: column; overflow: hidden; transition: width 0.2s ease;
+  }
+  .canvas-panel.open { width: 46%; min-width: 360px; border-left: 1px solid var(--border); }
+  .canvas-head {
+    height: 44px; padding: 0 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .canvas-title { font-size: 12px; font-weight: 700; color: var(--cyan); }
+  .canvas-frame { flex: 1; width: 100%; border: none; background: #101014; }
+
+  .topbar {
+    min-height: 44px; border-bottom: 1px solid var(--border); padding: 5px 12px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 8px; background: var(--sidebar);
+  }
+  .top-left, .top-right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .term-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    padding: 4px 8px; border-radius: 5px; font-family: inherit; font-size: 11.5px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .term-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .term-select {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 5px; font-family: inherit; font-size: 11.5px;
+    cursor: pointer; max-width: 210px;
+  }
+  .pill-tag { color: var(--accent); font-size: 11px; font-weight: 700; }
+
+  .terminal-scroll {
+    flex: 1; overflow-y: auto; padding: 18px 24px 24px;
+    display: flex; flex-direction: column; gap: 15px;
+  }
+
+  .cli-banner {
+    display: flex; align-items: center; gap: calc(15px * var(--zoom-scale)); padding: 4px 2px 8px;
+    max-width: 960px; width: 100%; margin: 0 auto;
+  }
+  .cli-banner-info { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+  .cli-title-row { display: flex; align-items: baseline; gap: 8px; }
+  .cli-name { font-weight: 700; font-size: 1.08em; color: var(--text); }
+  .cli-ver { font-size: 0.88em; color: var(--text-dim); }
+  .cli-sub { font-size: 0.88em; color: var(--text-dim); }
+  .cli-sub .hl { color: var(--cyan); }
+  .cli-cwd { font-size: 0.84em; color: var(--text-muted); }
+
+  .offline-badge {
+    font-size: 10.5px; padding: 2px 7px; border-radius: 4px;
+    border: 1px solid var(--border); color: var(--text-dim); background: var(--surface);
+  }
+  .offline-badge.hidden { display: none; }
+  .offline-badge.ready { border-color: var(--ok); color: var(--ok); }
+
+  .entry { max-width: 960px; width: 100%; margin: 0 auto; line-height: 1.62; }
+  .user-entry { background: rgba(128, 128, 140, 0.08); border-radius: 4px; padding: 8px 12px; }
+  .user-line { display: flex; align-items: flex-start; gap: 9px; }
+  .user-chevron { color: var(--text-dim); font-weight: 700; user-select: none; }
+  .user-text { white-space: pre-wrap; word-break: break-word; color: var(--text); flex: 1; }
+  .entry-images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; padding-left: 18px; }
+  .entry-images img { max-height: 170px; max-width: 260px; border-radius: 5px; border: 1px solid var(--border); cursor: zoom-in; }
+
+  .assistant-entry { padding-left: 2px; }
+  .assistant-row { display: flex; align-items: flex-start; gap: 10px; }
+  .bullet-dot { color: var(--accent); font-size: 12px; line-height: 22px; user-select: none; flex-shrink: 0; }
+  .bullet-dot.pulse { animation: pulseDot 0.9s infinite alternate; }
+  @keyframes pulseDot { from { opacity: 0.35; color: var(--accent); } to { opacity: 1; color: var(--cyan); } }
+  .assistant-content { flex: 1; min-width: 0; word-break: break-word; }
+
+  .swarm-stage-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(245, 166, 35, 0.12);
+    border: 1px solid rgba(245, 166, 35, 0.35);
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin-bottom: 6px;
+  }
+
+  .md-body { color: var(--text); }
+  .md-body p { margin-bottom: 8px; }
+  .md-body p:last-child { margin-bottom: 0; }
+  .md-body h1, .md-body h2, .md-body h3, .md-body h4 { color: var(--text); margin: 10px 0 6px; font-weight: 700; }
+  .md-body h1 { font-size: 1.25em; color: var(--accent); }
+  .md-body h2 { font-size: 1.15em; color: var(--cyan); }
+  .md-body h3, .md-body h4 { font-size: 1.05em; }
+  .md-body hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+  .md-body blockquote {
+    border-left: 3px solid var(--accent); padding: 4px 10px; margin: 6px 0;
+    color: var(--text-dim); background: rgba(128, 128, 140, 0.06);
+  }
+  .md-body ul, .md-body ol { margin: 6px 0 8px 20px; }
+  .md-body li { margin-bottom: 3px; }
+  .md-body a.ext-link { color: var(--cyan); text-decoration: underline; cursor: pointer; }
+  .md-body strong { font-weight: var(--font-weight-bold); }
+  .md-body code {
+    background: var(--surface); border: 1px solid var(--border); padding: 1px 5px;
+    border-radius: 4px; color: var(--accent); font-size: 0.92em;
+  }
+  .md-body table { border-collapse: collapse; margin: 8px 0; font-size: 0.9em; width: 100%; }
+  .md-body th, .md-body td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+  .md-body th { background: var(--surface); color: var(--cyan); }
+
+  .code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; margin: 10px 0; overflow: hidden; }
+  .code-head {
+    background: var(--sidebar); padding: 5px 12px; font-size: 11px; color: var(--text-dim);
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
+  }
+  .code-head-btns { display: flex; gap: 6px; align-items: center; }
+  .copy-btn, .run-code-btn, .canvas-code-btn {
+    background: none; border: 1px solid transparent; color: var(--accent); cursor: pointer;
+    font-family: inherit; font-size: 11px; padding: 1px 7px; border-radius: 4px;
+  }
+  .run-code-btn { color: var(--ok); border-color: rgba(91, 214, 141, 0.3); }
+  .run-code-btn:hover { background: rgba(91, 214, 141, 0.14); border-color: var(--ok); }
+  .canvas-code-btn { color: var(--cyan); border-color: rgba(78, 226, 255, 0.3); }
+  .canvas-code-btn:hover { background: rgba(78, 226, 255, 0.14); border-color: var(--cyan); }
+  .copy-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .code-block pre { padding: 12px 14px; overflow-x: auto; font-size: 0.92em; line-height: 1.5; color: var(--text); }
+  .code-run-output { border-top: 1px dashed var(--border); background: #0B0B0D; padding: 8px 12px; font-size: 12px; color: var(--ok); white-space: pre-wrap; }
+  .code-run-output.err { color: var(--danger); }
+
+  .battle-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .battle-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255, 92, 168, 0.09); border: 1px solid rgba(255, 92, 168, 0.35);
+    border-radius: 6px; padding: 7px 12px; font-size: 12px; color: var(--pink); font-weight: 700;
+  }
+  .fighters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+  .fighter-card {
+    background: var(--sidebar); border: 1px solid var(--border); border-radius: 6px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .fighter-card.winner { border-color: var(--gold); box-shadow: 0 0 12px rgba(245, 166, 35, 0.14); }
+  .fighter-head {
+    background: var(--surface); padding: 7px 10px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px;
+  }
+  .fighter-name { font-weight: 700; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fighter-meta { font-size: 10.5px; color: var(--text-dim); white-space: nowrap; }
+  .fighter-body { padding: 10px 12px; font-size: 0.94em; max-height: 360px; overflow-y: auto; flex: 1; }
+  .fighter-foot {
+    padding: 6px 10px; border-top: 1px solid var(--border); display: flex;
+    justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.15);
+  }
+  .pick-winner-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 4px; padding: 2px 8px; font-family: inherit; font-size: 11px; cursor: pointer;
+  }
+  .fighter-card.winner .pick-winner-btn {
+    background: rgba(245, 166, 35, 0.18); border-color: var(--gold); color: var(--gold); font-weight: 700;
+  }
+  .judge-box {
+    background: var(--surface); border: 1px solid var(--gold); border-left: 3px solid var(--gold);
+    border-radius: 6px; padding: 11px 14px;
+  }
+  .judge-head { color: var(--gold); font-weight: 700; font-size: 12.5px; margin-bottom: 7px; }
+
+  .tool-card {
+    background: var(--sidebar); border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+    border-radius: 5px; padding: 9px 12px; margin: 8px 0;
+  }
+  .tool-card.ask { border-left-color: var(--gold); }
+  .tool-card.err { border-left-color: var(--danger); }
+  .tool-card.ok { border-left-color: var(--ok); }
+  .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+  .tool-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); }
+  .tool-actions-right { display: flex; align-items: center; gap: 6px; }
+  .tool-badge { font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--surface); color: var(--text-dim); }
+  .tool-badge.ok { color: var(--ok); }
+  .tool-badge.err { color: var(--danger); }
+  .tool-badge.ask { color: var(--gold); }
+  .btn-rollback {
+    background: rgba(245, 166, 35, 0.14); border: 1px solid var(--gold); color: var(--gold);
+    border-radius: 4px; padding: 1px 8px; font-family: inherit; font-size: 11px; cursor: pointer;
+  }
+  .btn-rollback:hover { background: var(--gold); color: #141416; font-weight: 700; }
+  .btn-rollback:disabled { opacity: 0.5; cursor: default; }
+  .tool-cmd {
+    margin-top: 6px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+    padding: 7px 10px; font-size: 0.9em; color: var(--cyan); white-space: pre-wrap; word-break: break-all;
+    max-height: 220px; overflow-y: auto;
+  }
+  .tool-shot-preview { margin-top: 8px; max-height: 160px; border-radius: 4px; border: 1px solid var(--border); cursor: zoom-in; display: block; }
+  .perm-prompt {
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .perm-q { color: var(--gold); font-size: 12px; font-weight: 600; }
+  .perm-btns { display: flex; gap: 8px; }
+  .btn-allow {
+    background: var(--ok); color: #101812; border: none; border-radius: 4px;
+    padding: 4px 11px; font-family: inherit; font-weight: 700; font-size: 11.5px; cursor: pointer;
+  }
+  .btn-deny {
+    background: rgba(242, 100, 100, 0.16); color: var(--danger); border: 1px solid var(--danger);
+    border-radius: 4px; padding: 4px 11px; font-family: inherit; font-weight: 700; font-size: 11.5px; cursor: pointer;
+  }
+  details.tool-out { margin-top: 7px; font-size: 11.5px; color: var(--text-dim); }
+  details.tool-out summary { cursor: pointer; user-select: none; }
+  details.tool-out pre {
+    margin-top: 5px; background: var(--code-bg); padding: 8px 10px; border-radius: 4px;
+    white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; color: var(--text);
+  }
+
+  details.thinking-box {
+    background: var(--sidebar); border-left: 2px solid var(--border); padding: 6px 12px;
+    margin-bottom: 10px; font-size: 0.9em; color: var(--text-dim);
+  }
+  details.thinking-box summary { cursor: pointer; color: var(--gold); user-select: none; }
+  details.thinking-box pre {
+    margin-top: 7px; white-space: pre-wrap; font-family: inherit; font-size: 0.92em; color: var(--text-dim);
+  }
+
+  .cooked-line { margin-top: 6px; padding-left: 19px; font-size: 0.88em; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+  .cooked-star { color: var(--accent); }
+  .error-banner {
+    border-left: 3px solid var(--danger); background: rgba(242, 100, 100, 0.08);
+    color: var(--danger); padding: 8px 12px; border-radius: 0 5px 5px 0; font-size: 0.92em; white-space: pre-wrap;
+  }
+
+  .prompt-dock { padding: 6px 24px 14px; background: var(--bg); position: relative; }
+  .macro-bar { max-width: 960px; margin: 0 auto 7px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .macro-bar.hidden { display: none; }
+  .macro-chip {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 4px; padding: 3px 9px; font-family: inherit; font-size: 11px; cursor: pointer;
+  }
+  .macro-chip:hover { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+
+  .slash-popup {
+    max-width: 960px; margin: 0 auto 6px; background: var(--sidebar); border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden; display: none;
+  }
+  .slash-popup.open { display: block; }
+  .slash-item {
+    padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; font-size: 12px; border-bottom: 1px solid var(--border);
+  }
+  .slash-item:last-child { border-bottom: none; }
+  .slash-item.selected, .slash-item:hover { background: var(--surface-hover); }
+  .slash-cmd { color: var(--cyan); font-weight: 700; }
+  .slash-desc { color: var(--text-dim); font-size: 11.5px; }
+
+  .prompt-frame {
+    max-width: 960px; margin: 0 auto; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    padding: 9px 2px;
+  }
+  .pending-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pending-strip:empty { display: none; }
+  .thumb-card { position: relative; width: 58px; height: 58px; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
+  .thumb-card img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-remove {
+    position: absolute; top: 2px; right: 2px; width: 17px; height: 17px; border: none; border-radius: 3px;
+    background: rgba(15, 15, 18, 0.88); color: #fff; font-size: 11px; cursor: pointer;
+  }
+
+  .prompt-row { display: flex; align-items: flex-end; gap: 10px; }
+  .prompt-cursor { color: var(--text-dim); font-weight: 700; font-size: 15px; line-height: 23px; user-select: none; }
+  textarea#promptInput {
+    flex: 1; background: transparent; border: none; color: var(--text);
+    font-family: inherit; font-weight: inherit; font-size: 13.5px; line-height: 1.5; resize: none; max-height: 190px; min-height: 23px;
+  }
+  textarea#promptInput:focus { outline: none; }
+
+  .dock-actions { display: flex; align-items: center; gap: 6px; }
+  .img-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 4px; padding: 4px 8px; font-family: inherit; font-size: 11.5px; cursor: pointer;
+  }
+  .img-btn:hover { border-color: var(--accent); color: var(--text); }
+  .run-btn {
+    background: var(--accent); color: #141416; border: none; border-radius: 4px;
+    padding: 5px 12px; font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .run-btn.stop { background: var(--danger); color: #fff; }
+
+  .mode-bar {
+    max-width: 960px; margin: 7px auto 0; display: flex; justify-content: space-between;
+    align-items: center; font-size: 12px; gap: 10px;
+  }
+  .mode-toggle { cursor: pointer; user-select: none; font-weight: 600; }
+  .mode-toggle.ask { color: var(--gold); }
+  .mode-toggle.full { color: var(--pink); }
+  .mode-toggle.chat { color: var(--cyan); }
+  .mode-toggle:hover { text-decoration: underline; }
+  .shortcut-hint { color: var(--text-muted); font-size: 11px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none;
+    align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--sidebar); border: 1px solid var(--border); border-radius: 8px;
+    width: 100%; max-width: 860px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-head h3 { font-size: 13.5px; color: var(--accent); }
+  .modal-body {
+    padding: 0; overflow: hidden; display: flex; flex-direction: row; flex: 1; min-height: 0;
+  }
+  .settings-nav {
+    width: 225px; flex-shrink: 0; padding: 14px 10px; border-right: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.14); display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+  }
+  .settings-nav .prov-tab {
+    width: 100%; text-align: left; padding: 8px 10px; line-height: 1.35;
+  }
+  .settings-content {
+    flex: 1; min-width: 0; padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  }
+  .provider-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .prov-tab {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    padding: 5px 10px; border-radius: 4px; font-family: inherit; font-size: 11.5px; cursor: pointer;
+  }
+  .prov-tab.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group label { font-size: 11.5px; color: var(--text-dim); }
+  .field-input, .field-textarea, .field-select {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 5px; font-family: inherit; font-size: 12px;
+  }
+  .field-input:focus, .field-textarea:focus, .field-select:focus { outline: none; border-color: var(--accent); }
+  .field-textarea { min-height: 90px; resize: vertical; }
+
+  .settings-pane { display: none; flex-direction: column; gap: 8px; }
+  .settings-pane.active { display: flex; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px;
+  }
+  .toggle-row:hover { border-color: var(--cyan); }
+  .toggle-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .toggle-title-row { display: flex; align-items: center; gap: 7px; }
+  .toggle-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .help-badge {
+    display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--cyan); font-size: 10.5px; font-weight: 700; cursor: help;
+  }
+  .toggle-short { font-size: 11px; color: var(--text-dim); }
+
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 22px; transition: 0.2s;
+  }
+  .slider::before {
+    content: ""; position: absolute; height: 14px; width: 14px; left: 3px; bottom: 3px;
+    background: var(--text-dim); border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--accent-soft); border-color: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(18px); background: var(--accent); }
+
+  .sub-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .fighters-checklist { max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .fighter-chk-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; cursor: pointer; }
+
+  .plugin-dropzone {
+    border: 2px dashed rgba(78, 226, 255, 0.55); border-radius: 8px; padding: 24px 16px;
+    text-align: center; background: rgba(78, 226, 255, 0.04); cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .plugin-dropzone:hover, .plugin-dropzone.dragover {
+    border-color: var(--cyan); background: rgba(78, 226, 255, 0.12);
+    box-shadow: 0 0 16px rgba(78, 226, 255, 0.14);
+  }
+  .plugin-dropzone-icon { font-size: 24px; line-height: 1; }
+  .plugin-dropzone-title { font-size: 13px; font-weight: 700; color: var(--cyan); }
+  .plugin-dropzone-sub { font-size: 11px; color: var(--text-dim); }
+  .plugin-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px 11px;
+  }
+  .plugin-card.disabled { opacity: 0.58; }
+  .plugin-card-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .plugin-card-title { font-size: 12px; font-weight: 700; color: var(--cyan); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .plugin-kind-badge {
+    font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+  }
+  .plugin-kind-badge.mcp { background: rgba(78, 226, 255, 0.12); color: var(--cyan); border-color: var(--cyan); }
+  .plugin-kind-badge.python { background: rgba(91, 214, 141, 0.12); color: var(--ok); border-color: var(--ok); }
+  .plugin-card-file { font-size: 10.5px; color: var(--text-muted); font-weight: 400; }
+  .plugin-card-desc { font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plugin-card-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .plugin-del-btn {
+    background: none; border: 1px solid transparent; color: var(--text-muted);
+    border-radius: 4px; padding: 2px 6px; font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+  .plugin-del-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+  .rich-tooltip {
+    position: fixed; z-index: 999; max-width: 350px; background: #101014;
+    border: 1px solid var(--cyan); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
+    border-radius: 6px; padding: 10px 12px; pointer-events: none; display: none;
+    font-size: 11.5px; line-height: 1.48; color: #ECECEF;
+  }
+  .rich-tooltip.visible { display: block; }
+  .rich-tooltip-head { color: var(--cyan); font-weight: 700; margin-bottom: 4px; font-size: 12px; }
+  .rich-tooltip-body { color: #D2D2DC; }
+
+  .modal-foot {
+    padding: 11px 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .btn-danger {
+    background: rgba(242, 100, 100, 0.14); border: 1px solid var(--danger); color: var(--danger);
+    padding: 6px 11px; border-radius: 5px; font-family: inherit; font-size: 11.5px; cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--accent); border: none; color: #141416; font-weight: 700;
+    padding: 6px 14px; border-radius: 5px; font-family: inherit; font-size: 11.5px; cursor: pointer;
+  }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(10, 10, 12, 0.88); display: none;
+    align-items: center; justify-content: center; z-index: 200; cursor: zoom-out; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 6px; border: 1px solid var(--border); }
+  .plugin-dropzone {
+    border: 2px dashed rgba(78, 226, 255, 0.65); border-radius: 8px; padding: 22px 16px;
+    text-align: center; background: rgba(78, 226, 255, 0.05); cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  .plugin-dropzone:hover, .plugin-dropzone.dragover {
+    border-color: var(--cyan); background: rgba(78, 226, 255, 0.14);
+    box-shadow: 0 0 18px rgba(78, 226, 255, 0.18);
+  }
+  .plugin-dropzone-icon { font-size: 28px; line-height: 1; }
+  .plugin-dropzone-title { font-size: 13px; font-weight: 700; color: var(--cyan); }
+  .plugin-dropzone-sub { font-size: 11px; color: var(--text-dim); }
+  .plugin-dropzone-btn {
+    margin-top: 4px; padding: 5px 12px; border-radius: 5px; font-size: 11.5px; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--cyan); color: var(--cyan);
+  }
+
+  /* ==================== Видео-фон и уникальные темы ==================== */
+  .main { position: relative; overflow: hidden; }
+  .chat-bg-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0; display: none; overflow: hidden;
+  }
+  body.has-video-theme .chat-bg-layer { display: block; }
+  .chat-bg-video {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%; height: 100%;
+    max-width: none; max-height: none;
+    object-fit: cover; object-position: center center;
+    display: block;
+  }
+  .chat-bg-video.feathered {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .chat-bg-dimmer {
+    position: absolute; inset: 0; background: rgba(10, 10, 14, 0.55); transition: background 0.12s ease;
+  }
+  .topbar, .terminal-scroll, .prompt-dock { position: relative; z-index: 1; }
+  body.has-video-theme .terminal-scroll,
+  body.has-video-theme .prompt-dock { background: transparent; }
+  body.has-video-theme .user-entry { background: rgba(16, 16, 20, 0.72); backdrop-filter: blur(4px); }
+  body.has-video-theme .assistant-entry {
+    background: rgba(16, 16, 20, 0.62); backdrop-filter: blur(4px);
+    border-radius: 6px; padding: 8px 12px;
+  }
+
+  .unique-themes-panel {
+    display: none; flex-direction: column; gap: 10px;
+    background: var(--bg); border: 1px solid var(--cyan); border-radius: 7px; padding: 11px;
+  }
+  .unique-themes-panel.open { display: flex; }
+  .unique-themes-grid {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .utheme-card {
+    position: relative; width: 100%; height: 78px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+    cursor: pointer; display: flex; align-items: center;
+    transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  .utheme-card:hover { border-color: var(--accent); transform: translateX(2px); }
+  .utheme-card.active {
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(78, 226, 255, 0.22);
+  }
+  .utheme-left {
+    position: relative; z-index: 2; display: flex; align-items: center; gap: 12px;
+    padding: 8px 14px; max-width: 64%;
+  }
+  .utheme-thumb {
+    width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated;
+    flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+  }
+  .utheme-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .utheme-title {
+    font-size: 12.5px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .utheme-card.active .utheme-title { color: var(--cyan); }
+  .utheme-sub { font-size: 11px; color: var(--text-dim); }
+  .utheme-media-box {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 56%;
+    z-index: 1; overflow: hidden; pointer-events: none;
+  }
+  .utheme-media-vid {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .utheme-default-art {
+    width: 100%; height: 100%;
+    background:
+      radial-gradient(circle at 75% 50%, var(--accent-soft), transparent 65%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 14px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 14px);
+  }
+  .utheme-media-fade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, var(--surface) 0%, transparent 46%),
+      radial-gradient(ellipse at 58% 50%, transparent 36%, rgba(8, 8, 12, 0.82) 100%);
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-top">
+    <button class="new-chat-btn" onclick="createNewChat()"><span>+</span> New session</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="chatSearch" class="search-input" placeholder="Поиск по чатам..." oninput="renderChatList()" />
+  </div>
+  <div class="chat-list" id="chatList"></div>
+  <div class="side-footer">
+    <button class="api-manage-btn" onclick="openSettingsModal('brain')">
+      <span><i class="status-dot no" id="keyDot"></i>⚙ Настройки</span>
+    </button>
+  </div>
+</aside>
+
+<div class="workspace">
+  <main class="main">
+    <div class="chat-bg-layer" id="chatBgLayer">
+      <video class="chat-bg-video" id="chatBgVideo" autoplay loop muted playsinline></video>
+      <div class="chat-bg-dimmer" id="chatBgDimmer"></div>
+    </div>
+    <header class="topbar">
+      <div class="top-left">
+        <button class="term-btn" title="История чатов (Ctrl+B)" onclick="toggleSidebar()">≡</button>
+        <span class="pill-tag">API:</span>
+        <select id="providerSelect" class="term-select" onchange="onProviderChange()"></select>
+        <span class="pill-tag">MODEL:</span>
+        <select id="modelSelect" class="term-select" onchange="onModelChange()"></select>
+        <button class="term-btn" title="Добавить модель вручную" onclick="addCustomModelPrompt()">+</button>
+        <button class="term-btn" title="Загрузить модели с сервера" onclick="fetchProviderModels()">↻</button>
+      </div>
+      <div class="top-right">
+        <div id="reasoningControlWrap" class="reasoning-slider-wrap" title="Глубина размышления ИИ">
+          <span>🧠</span>
+          <input type="range" id="reasoningSlider" min="0" max="3" step="1" value="2" oninput="onReasoningSliderInput(this.value)" onchange="onReasoningSliderChange(this.value)" />
+          <span id="reasoningValLabel" class="reasoning-val">Сред</span>
+        </div>
+
+        <div class="top-menu-wrap" id="topMenuWrap">
+          <button class="term-btn" id="topMenuBtn" title="Функции и режимы" onclick="toggleTopMenu(null, event)">☰</button>
+          <div class="top-dropdown" id="topDropdown">
+            <button id="profileMenuItem" class="menu-drop-item active-ok" onclick="cycleProfile()">💬 Критерий: Повседнев</button>
+            <button id="swarmMenuItem" class="menu-drop-item" onclick="toggleSwarmMode()">🐝 Рой агентов: ВЫКЛ</button>
+            <button id="battleMenuItem" class="menu-drop-item" onclick="toggleBattleMode()">⚔️ Битва ИИ: ВЫКЛ</button>
+            <button id="canvasMenuItem" class="menu-drop-item" onclick="toggleCanvasPanel(); toggleTopMenu(false);">🖼 Живой холст (Canvas)</button>
+            <div class="menu-drop-sep" id="menuModesSep"></div>
+            <button class="menu-drop-item" onclick="toggleTopMenu(false); openSettingsModal('plugins');"><span>🧩 Плагины</span><span id="pluginsMenuBadge" style="font-size:10.5px; color:var(--cyan); font-weight:700;"></span></button>
+            <button class="menu-drop-item" onclick="toggleTopMenu(false); openSettingsModal('ui');">🎨 Темы и Шрифты</button>
+            <button class="menu-drop-item" onclick="toggleTopMenu(false); openSettingsModal('api');">🔑 API и Ключи</button>
+            <button class="menu-drop-item" onclick="toggleTopMenu(false); openSettingsModal('brain');">⚙ Настройки функций</button>
+            <button class="menu-drop-item" title="Свернуть в трей (работает в фоне)" onclick="toggleTopMenu(false); hideToTray();">▾ Свернуть в трей</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="terminal-scroll" id="terminalScroll"></section>
+
+    <div class="prompt-dock">
+      <div class="macro-bar" id="macroBar"></div>
+      <div class="slash-popup" id="slashPopup"></div>
+      <div class="prompt-frame" id="promptFrame">
+        <div class="pending-strip" id="pendingStrip"></div>
+        <div class="prompt-row">
+          <span class="prompt-cursor">&gt;</span>
+          <textarea id="promptInput" rows="1" placeholder="Send message"></textarea>
+          <div class="dock-actions">
+            <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)" />
+            <button id="circleDockBtn" class="img-btn" title="Circle to Search — обвести область на экране" onclick="triggerCircleSearch()">⭕ Circle</button>
+            <button class="img-btn" onclick="document.getElementById('fileInput').click()">+ img</button>
+            <button id="runBtn" class="run-btn" onclick="handleRunOrStop()">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="mode-bar">
+        <span class="mode-toggle ask" id="modeToggle" onclick="cycleAccessMode()">▸▸ со спросом (shift+tab — переключить доступ к ПК)</span>
+        <span class="shortcut-hint" id="statusHint">/ команды · @clip · @folder · Ctrl+Wheel зум (текст + Каспер)</span>
+      </div>
+    </div>
+  </main>
+
+  <aside class="canvas-panel" id="canvasPanel">
+    <div class="canvas-head">
+      <span class="canvas-title">🖼 Live Canvas (предпросмотр)</span>
+      <div style="display:flex; gap:6px;">
+        <button class="term-btn" onclick="clearCanvas()">Очистить</button>
+        <button class="term-btn" onclick="toggleCanvasPanel(false)">✕</button>
+      </div>
+    </div>
+    <iframe class="canvas-frame" id="canvasFrame" sandbox="allow-scripts allow-modals"></iframe>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚙ Настройки Каспера (наведи на пункт для пояснения)</h3>
+      <button class="term-btn" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-nav">
+        <button class="prov-tab active" data-tab="brain" onclick="switchSettingsTab('brain', this)">🧠 Функции и Режимы</button>
+        <button class="prov-tab" data-tab="plugins" onclick="switchSettingsTab('plugins', this)">🧩 Плагины</button>
+        <button class="prov-tab" data-tab="ui" onclick="switchSettingsTab('ui', this)">🎨 Темы (19) и Шрифты (20)</button>
+        <button class="prov-tab" data-tab="pc" onclick="switchSettingsTab('pc', this)">🖥 ПК и Поиск</button>
+        <button class="prov-tab" data-tab="net" onclick="switchSettingsTab('net', this)">🌐 Сеть, Трей и Офлайн</button>
+        <button class="prov-tab" data-tab="api" onclick="switchSettingsTab('api', this)">🔑 API и Ключи</button>
+      </div>
+
+      <div class="settings-content">
+      <div class="settings-pane active" id="pane_brain">
+        <div class="toggle-row" data-tip-title="🧠 Ползунок глубины размышления" data-tip-body="Плавный выбор глубины рассуждений модели: Выкл, Мин, Сред, Макс.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🧠 Глубина размышления: <strong id="cfg_reasoning_val" style="color:var(--cyan);">Сред</strong></span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Перетащи ползунок: Выкл / Мин / Сред / Макс</div>
+          </div>
+          <input type="range" id="cfg_reasoning_slider" min="0" max="3" step="1" value="2" style="width:130px; accent-color:var(--accent); cursor:pointer;" oninput="onReasoningSliderInput(this.value)" />
+        </div>
+
+        <div class="toggle-row" data-tip-title="Показывать ползунок размышления в верхней панели" data-tip-body="Если выключить, ползунок убирается из шапки интерфейса.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Ползунок размышлений в шапке</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Скрывает или показывает ползунок мышления сверху</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_reasoning_level" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🐝 Рой агентов (Архитектор + Кодер + Тестировщик)" data-tip-body="Если включено — появляется в меню «☰» и запускает 3 этапа: план, код и проверка. Если выключено — убирается из меню и отключается.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🐝 Рой агентов в меню «☰»</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Этапы планирования, написания кода и тестирования</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_swarm" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🖼 Живой холст предпросмотра (Live Canvas)" data-tip-body="Если включено — появляется в меню «☰» и на блоках HTML/JS/SVG. Если выключено — скрывается и закрывается.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🖼 Живой холст (Live Canvas)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Боковая панель рендера HTML/JS/SVG и кнопка в коде</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_canvas" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="⚔️ Битва ИИ (Совет нейросетей)" data-tip-body="Если включено — появляется в меню «☰» и запускает выбранные модели параллельно. Если выключено — убирается из меню и выключается.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">⚔️ Битва ИИ в меню «☰»</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Параллельный запуск моделей и вердикт Судьи</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_battle" /><span class="slider"></span></label>
+        </div>
+
+        <div class="sub-box">
+          <div class="toggle-row" style="padding:6px 10px;" data-tip-title="⚖️ Судья в Битве ИИ" data-tip-body="Главная модель анализирует ответы всех бойцов и выводит итоговый вердикт.">
+            <div class="toggle-info">
+              <div class="toggle-title-row"><span class="toggle-title">⚖️ Судья подводит итог битвы</span><span class="help-badge">?</span></div>
+              <div class="toggle-short">Автоматический разбор и выбор лучшего ответа</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="cfg_battle_judge" /><span class="slider"></span></label>
+          </div>
+          <div class="field-group">
+            <label>Участники битвы (отметь 2–4 модели):</label>
+            <div class="fighters-checklist" id="fightersChecklist"></div>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="💬 / 💻 Критерий: Повседнев или Код" data-tip-body="Если включено — пункт переключения доступен в меню «☰». Если выключено — убирается из меню и сбрасывается на Повседнев.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">💬 / 💻 Критерий «Повседнев / Код» в «☰»</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Переключение стиля ответов в выпадающем меню</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_profile_switch" /><span class="slider"></span></label>
+        </div>
+
+        <div class="field-group">
+          <label>Температура генерации (0.0 — 1.5)</label>
+          <input type="number" step="0.1" min="0" max="1.5" id="cfg_temperature" class="field-input" />
+        </div>
+
+        <div class="toggle-row" data-tip-title="Долгая память (MEMORY.md)" data-tip-body="Если выключить — убирает инструмент save_memory и перестаёт подставлять MEMORY.md в чат.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Долгая память (MEMORY.md)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Запоминает факты между разными сессиями</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_memory" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Встроенный запуск Python-блоков" data-tip-body="Если выключить — убирает кнопку «▶ Запустить» у блоков кода на Python в чате.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Запуск Python из чата</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Кнопка запуска Python прямо в блоке кода</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_code_runner" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Чтение ZIP, DOCX, XLSX и PDF" data-tip-body="Если выключить — убирает инструмент read_doc из арсенала агента.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Чтение документов и архивов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Разбор содержимого офисных файлов и архивов</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_doc_reader" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Теги @clip и @folder" data-tip-body="Если выключить — @clip больше не подставляет буфер обмена в сообщение.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Тег буфера обмена (@clip)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Подстановка текста из буфера обмена по @clip</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_clipboard_tag" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Размышления ИИ на русском" data-tip-body="Просит рассуждающие модели вести блок Thinking… на русском языке.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Размышления на русском</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Внутренние рассуждения модели на русском</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_ru_thinking" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_ui">
+        <div class="toggle-row" data-tip-title="✨ Уникальные темы с видео-фоном и модельками" data-tip-body="Меняет анимированный фон чата и скин маскота Каспера: Хэллоуин, Ночной лес или Новый год.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">✨ Уникальные темы (видео-фон + скин Каспера)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Живой фон чата, смена модельки и настройка затемнения</div>
+          </div>
+          <button type="button" class="btn-primary" onclick="toggleUniqueThemesPanel()">✨ Уникальные темы</button>
+        </div>
+
+        <div class="unique-themes-panel" id="uniqueThemesPanel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:12px; font-weight:700; color:var(--cyan);">Выбери уникальную тему:</span>
+            <button type="button" class="term-btn" onclick="openThemesFolder()">📂 Папка тем</button>
+          </div>
+          <div class="unique-themes-grid" id="uniqueThemesGrid"></div>
+          <div class="field-group" style="margin-top:2px;">
+            <label>🌑 Затемнение видео на фоне чата: <strong id="cfg_video_dim_val" style="color:var(--cyan);">55%</strong></label>
+            <input type="range" id="cfg_video_dim" min="0" max="95" step="1" value="55" style="width:100%; accent-color:var(--accent); cursor:pointer;" oninput="onVideoDimInput(this.value)" />
+          </div>
+          <div class="field-group">
+            <label>🔍 Масштаб видео: <strong id="cfg_video_scale_val" style="color:var(--cyan);">100% (Авто)</strong></label>
+            <input type="range" id="cfg_video_scale" min="60" max="150" step="5" value="100" style="width:100%; accent-color:var(--accent); cursor:pointer;" oninput="onVideoScaleInput(this.value)" />
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Цветовая тема (19 палитр)" data-tip-body="Мгновенный предпросмотр цветовой схемы терминала при выборе из списка.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🎨 Цветовая тема (19 вариантов)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Палитра окна, подсветки и терминала</div>
+          </div>
+          <select id="cfg_theme" class="field-select" onchange="applyTheme(this.value)">
+            <option value="amber">1. Claude Amber (Классика)</option>
+            <option value="matrix">2. Matrix Green (Хакер)</option>
+            <option value="dracula">3. Dracula Purple (Фиолетовая)</option>
+            <option value="oled">4. OLED Pitch Black (Чёрный)</option>
+            <option value="cyberpunk">5. Cyberpunk 2077 (Неон)</option>
+            <option value="nord">6. Nord Frost (Арктика)</option>
+            <option value="monokai">7. Monokai Pro (Лайм/Оранж)</option>
+            <option value="tokyo">8. Tokyo Night (Индиго)</option>
+            <option value="gruvbox">9. Gruvbox Dark (Ретро)</option>
+            <option value="solarized">10. Solarized Dark (Изумруд)</option>
+            <option value="synthwave">11. Synthwave '84 (Ретровейв)</option>
+            <option value="catppuccin">12. Catppuccin Mocha (Пастель)</option>
+            <option value="crimson">13. Crimson Obsidian (Рубин)</option>
+            <option value="arctic">14. Deep Arctic Blue (Синяя)</option>
+            <option value="royal">15. Royal Gold &amp; Violet (Золото)</option>
+            <option value="forest">16. Forest Moss (Лесной изумруд)</option>
+            <option value="ocean">17. Ocean Abyss (Глубокий океан)</option>
+            <option value="crt">18. Retro CRT Amber (Старый монитор)</option>
+            <option value="paper">19. Light Paper (Светлая)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Шрифт интерфейса и кода (21 шрифт)" data-tip-body="Выбор шрифта для всего терминала и редактора кода. Масштабируется вместе с Каспером через Ctrl + Колёсико.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🔤 Шрифт интерфейса (21 вариант)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Моноширинные и системные шрифты</div>
+          </div>
+          <select id="cfg_font_family" class="field-select" onchange="applyFontFamily(this.value)">
+            <option value="'Cascadia Code', 'JetBrains Mono', monospace">1. Cascadia Code</option>
+            <option value="'JetBrains Mono', 'Cascadia Code', monospace">2. JetBrains Mono</option>
+            <option value="'Fira Code', 'Consolas', monospace">3. Fira Code</option>
+            <option value="'Consolas', 'Courier New', monospace">4. Consolas (Windows)</option>
+            <option value="'Courier New', Courier, monospace">5. Courier New (Машинка)</option>
+            <option value="'Lucida Console', Monaco, monospace">6. Lucida Console</option>
+            <option value="'Source Code Pro', monospace">7. Source Code Pro</option>
+            <option value="'IBM Plex Mono', monospace">8. IBM Plex Mono</option>
+            <option value="'Hack', monospace">9. Hack</option>
+            <option value="'Victor Mono', monospace">10. Victor Mono</option>
+            <option value="'Space Mono', monospace">11. Space Mono</option>
+            <option value="'Roboto Mono', monospace">12. Roboto Mono</option>
+            <option value="'Ubuntu Mono', monospace">13. Ubuntu Mono</option>
+            <option value="'SF Mono', 'Menlo', monospace">14. SF Mono / Menlo</option>
+            <option value="'Inconsolata', monospace">15. Inconsolata</option>
+            <option value="'DejaVu Sans Mono', monospace">16. DejaVu Sans Mono</option>
+            <option value="'Anonymous Pro', monospace">17. Anonymous Pro</option>
+            <option value="'Segoe UI', system-ui, sans-serif">18. Segoe UI (Без засечек)</option>
+            <option value="'Verdana', Geneva, sans-serif">19. Verdana (Крупный)</option>
+            <option value="'Comic Sans MS', 'Chalkboard SE', cursive">20. Comic Sans (Игровой)</option>
+            <option value="'Montserrat', 'Segoe UI', sans-serif">21. Montserrat (Геометрический)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Толщина (начертание) шрифта" data-tip-body="Регулирует насыщенность текста в чате, блоках кода и поле ввода от тонкого (300) до жирного (700).">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🅱 Толщина шрифта: <strong id="cfg_font_weight_val" style="color:var(--cyan);">Обычный (400)</strong></span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Тонкий (300) · Обычный (400) · Средний (500) · Полужирный (600) · Жирный (700)</div>
+          </div>
+          <input type="range" id="cfg_font_weight" min="300" max="700" step="100" value="400" style="width:130px; accent-color:var(--accent); cursor:pointer;" oninput="onFontWeightInput(this.value)" />
+        </div>
+
+        <div class="toggle-row" data-tip-title="Живые эмоции и танцы маскота" data-tip-body="Если выключить — убирает танцующего мини-Каспера у Thinking и отключает эмоции маскота.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">👾 Живые эмоции, моргание и танцы Каспера</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Анимации главного и мини-маскота</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_emotions" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Счётчик скорости (tok/s)" data-tip-body="Если выключить — убирает строку с токенами и tok/s под ответами.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Счётчик скорости (tok/s)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Метрики скорости ответа модели</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_tok_stats" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Меню слэш-команд (/)" data-tip-body="Если выключить — отключает подсказки и выполнение /-команд.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Слэш-команды (/)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Автодополнение и выполнение команд по «/»</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_slash" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Панель макросов" data-tip-body="Если выключить — полностью скрывает панель кнопок макросов над полем ввода.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Панель быстрых макросов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Кнопки частых команд над строкой ввода</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_macros" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="8-битный сигнал завершения" data-tip-body="Звуковое оповещение по завершении ответа.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Звук завершения</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Сигнал окончания генерации</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_sound" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_pc">
+        <div class="sub-box">
+          <div class="field-group">
+            <label>📁 Папка проектов Каспера (внутри неё создаётся отдельная папка под каждый проект):</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="cfg_projects_dir" class="field-input" style="flex:1; color:var(--cyan);" placeholder="Путь к папке для проектов..." />
+              <button type="button" class="term-btn" onclick="browseProjectsDir()">📂 Выбрать...</button>
+              <button type="button" class="term-btn" onclick="openProjectsDirInExplorer()">Открыть</button>
+              <button type="button" class="term-btn" onclick="resetProjectsDirInput()">По умолч.</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Локальный поиск по файлам (SQLite FTS5)" data-tip-body="Если выключить — убирает инструмент search_index и команду /index.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Локальный поисковый индекс (FTS5)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Инкрементальный поиск по коду, конфигам и заметкам</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_smart_index" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Авто-скриншот экрана" data-tip-body="Если выключить — убирает инструмент screenshot и команду /screen.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Авто-скриншот экрана</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Захват экрана для визуального анализа</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_screenshot" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="⭕ Circle to Search (обводка области экрана)" data-tip-body="Замораживает экран и позволяет обвести любой объект мышью по глобальной комбинации клавиш — работает даже если Каспер свёрнут в трей.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">⭕ Circle to Search (обводка области)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Выделение фрагмента экрана мышью и мгновенный разбор</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_circle_search" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Комбинация клавиш (кликни в поле и нажми нужное сочетание):</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="cfg_circle_hotkey" class="field-input" style="flex:1; cursor:pointer; color:var(--cyan); font-weight:700;" readonly placeholder="Нажми комбинацию (например Ctrl+Shift+Space)..." />
+              <button type="button" class="term-btn" onclick="resetCircleHotkeyInput()">По умолч.</button>
+              <button type="button" class="term-btn" onclick="clearCircleHotkeyInput()">Очистить</button>
+            </div>
+            <span id="circleHotkeyStatus" style="font-size:11px; color:var(--text-dim);"></span>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Управление мышью и клавиатурой" data-tip-body="Если выключить — убирает инструмент gui_input из списка доступных агенту.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">GUI-управление мышью и клавиатурой</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Действия мыши и клавиатуры в окнах Windows</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_gui_control" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Авто-бэкап и кнопка «↩ Откатить»" data-tip-body="Если выключить — убирает кнопку отката у изменений файлов и отключает откат.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Авто-бэкап и откат файлов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Безопасное восстановление предыдущей версии файла</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_backups" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Наблюдатель за буфером обмена" data-tip-body="Если выключить — перестаёт проверять буфер обмена на ошибки.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Наблюдатель буфера обмена</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Подсказка при копировании текста ошибки</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_clipboard_watcher" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_plugins">
+        <div class="toggle-row" data-tip-title="Общий выключатель плагинов и MCP" data-tip-body="Если выключить — все плагины Claude Code, MCP-серверы и Python-модули отключаются разом.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🧩 Включить плагины (Claude / MCP / Python)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Разрешить Касперу использовать установленные плагины</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_plugins" onchange="onMasterPluginsToggle(this.checked)" /><span class="slider"></span></label>
+        </div>
+
+        <input type="file" id="pluginFileInput" accept=".zip,.md,.json,.py" multiple style="display:none" onchange="handlePluginDropFiles(this.files)" />
+        <div class="plugin-dropzone" id="pluginDropZone" onclick="document.getElementById('pluginFileInput').click()">
+          <div class="plugin-dropzone-icon">📥</div>
+          <div class="plugin-dropzone-title">Перетащите сюда файл плагина</div>
+          <div class="plugin-dropzone-sub">Поддерживаются .zip с GitHub, SKILL.md, .mcp.json и .py</div>
+          <span class="plugin-dropzone-btn">📂 Выбрать файл с ПК</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span id="pluginsStatusText" style="font-size:11.5px; color:var(--text-dim);">Установленные плагины:</span>
+          <div style="display:flex; gap:6px;">
+            <button class="term-btn" onclick="openPluginsFolder()">📂 Папка</button>
+            <button class="term-btn" onclick="refreshPluginsList()">↻ Обновить</button>
+          </div>
+        </div>
+
+        <div id="pluginsManagerList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="settings-pane" id="pane_net">
+        <div class="toggle-row" data-tip-title="Сворачивать в системный трей при закрытии" data-tip-body="При нажатии на крестик окно прячется в трей Windows, продолжая выполнять задачи и слушать Telegram-мост.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">📌 Работать и сворачиваться в трей</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Закрытие окна скрывает программу в трей Windows</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_minimize_to_tray" /><span class="slider"></span></label>
+        </div>
+
+        
+
+        <div class="toggle-row" data-tip-title="🛡 Обход блокировок РФ (IPv4 + Прокси / Relay)" data-tip-body="При включении использует только IPv4 для внешних хостов, сам ищет локальный прокси (Happ / v2rayN / Nekoray) и при наличии ссылки пускает NVIDIA NIM через ретранслятор.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🛡 Обход блокировок РФ (без системного VPN)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">IPv4, автопоиск локального прокси и ретранслятор NVIDIA</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_smart_bypass" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Ссылка ретранслятора Cloudflare Worker (необязательно)</label>
+            <input type="text" id="cfg_nim_relay_url" class="field-input" placeholder="https://kasper-nim.твой-ник.workers.dev/v1" />
+          </div>
+          <div class="field-group">
+            <label>Локальный HTTP-прокси вручную (необязательно, по умолч. автопоиск)</label>
+            <input type="text" id="cfg_proxy_url" class="field-input" placeholder="http://127.0.0.1:10808" />
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Выход в интернет (fetch_url)" data-tip-body="Если выключить — убирает инструмент fetch_url из списка доступных агенту.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Выход в интернет (fetch_url)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Безопасное чтение сайтов и документации</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_web" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Telegram-мост" data-tip-body="Удалённые команды и скриншоты через Telegram с проверкой ID и белого списка инструментов.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Telegram-мост</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Управление с телефона по белому списку команд</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_telegram" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Bot Token</label>
+            <input type="password" id="cfg_tg_token" class="field-input" placeholder="123456789:AAH..." />
+          </div>
+          <div class="field-group">
+            <label>Разрешённый Chat / User ID</label>
+            <input type="text" id="cfg_tg_chat_id" class="field-input" placeholder="987654321" />
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_api">
+        <div class="provider-tabs" id="modalProviderTabs"></div>
+        <div class="field-group">
+          <label>Название провайдера</label>
+          <input type="text" id="editProvName" class="field-input" />
+        </div>
+        <div class="field-group">
+          <label>Base URL (без /chat/completions)</label>
+          <input type="text" id="editProvUrl" class="field-input" placeholder="https://api.example.com/v1" />
+        </div>
+        <div class="field-group">
+          <label>API Key</label>
+          <input type="password" id="editProvKey" class="field-input" />
+        </div>
+        <div class="field-group">
+          <label>Модели (по одной на строку)</label>
+          <textarea id="editProvModels" class="field-textarea"></textarea>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:4px;">
+          <button class="btn-danger" onclick="deleteEditingProvider()">Удалить провайдера</button>
+          <button class="btn-primary" onclick="saveProviderModal()">Сохранить API</button>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="term-btn" onclick="playDoneChime(true)">♪ Тест звука</button>
+      <div style="display:flex; gap:8px;">
+        <button class="term-btn" onclick="closeSettingsModal()">Отмена</button>
+        <button class="btn-primary" onclick="saveSettingsModal()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rich-tooltip" id="richTooltip">
+  <div class="rich-tooltip-head" id="richTooltipTitle"></div>
+  <div class="rich-tooltip-body" id="richTooltipBody"></div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="Preview" />
+</div>
+
+<script>
+const MASCOT_SRC = "__MASCOT_DATA_URI__";
+const WORK_DIR = "__WORK_DIR__";
+const SESSION_TOKEN = "__SESSION_TOKEN__";
+
+const ALL_THEMES = [
+  "amber", "matrix", "dracula", "oled", "cyberpunk", "nord",
+  "monokai", "tokyo", "gruvbox", "solarized", "synthwave",
+  "catppuccin", "crimson", "arctic", "royal", "forest",
+  "ocean", "crt", "paper"
+];
+
+const UNIQUE_THEMES = [
+  { id: "", title: "Стандартная", sub: "Без видео-фона · классика", palette: "" },
+  { id: "halloween", title: "🎃 Хэллоуин", sub: "Кладбище и ведьмак Каспер", palette: "dracula" },
+  { id: "forest", title: "🏕 Ночной лес", sub: "Светлячки и кружка у костра", palette: "forest" },
+  { id: "winter", title: "❄️ Новый год", sub: "Снегопад и новогодний колпак", palette: "arctic" }
+];
+
+let ACTIVE_MASCOT_SRC = MASCOT_SRC;
+const _CLEAN_MASCOT_CACHE = {};
+let draftUniqueTheme = "";
+
+const SETTINGS_BOOL_KEYS = [
+  "enable_swarm", "enable_canvas", "enable_battle", "battle_judge",
+  "enable_reasoning_level", "enable_profile_switch", "enable_memory",
+  "enable_code_runner", "enable_doc_reader", "enable_clipboard_tag",
+  "ru_thinking", "enable_smart_index", "enable_plugins",
+  "enable_screenshot", "enable_circle_search", "enable_gui_control", "enable_backups",
+  "enable_clipboard_watcher", "enable_web", "enable_telegram",
+  "enable_smart_bypass", "minimize_to_tray",
+  "enable_emotions", "enable_tok_stats", "enable_slash", "enable_macros", "enable_sound"
+];
+
+const ACCESS_MODES = [
+  { id: "ask", cls: "ask", label: "▸▸ со спросом (shift+tab — переключить доступ к ПК)" },
+  { id: "full", cls: "full", label: "▸▸ полный доступ (shift+tab — автовыполнение команд на ПК)" },
+  { id: "chat", cls: "chat", label: "▸▸ только чат (shift+tab — без управления ПК)" }
+];
+
+const REASONING_STEPS = [
+  { id: "off", label: "Выкл" },
+  { id: "low", label: "Мин" },
+  { id: "medium", label: "Сред" },
+  { id: "high", label: "Макс" }
+];
+
+const SLASH_COMMANDS = [
+  { cmd: "/screen", desc: "Сделать скриншот экрана и отправить на разбор", key: "enable_screenshot" },
+  { cmd: "/circle", desc: "Обвести область на экране (Circle to Search)", key: "enable_circle_search" },
+  { cmd: "/sys", desc: "Проверить нагрузку CPU, GPU, ОЗУ и топ процессов", key: null },
+  { cmd: "/index", desc: "Найти в локальном индексе: /index запрос", key: "enable_smart_index" },
+  { cmd: "/memory", desc: "Показать сохранённую долгую память (MEMORY.md)", key: "enable_memory" },
+  { cmd: "/export", desc: "Сохранить текущий диалог в .md файл", key: null },
+  { cmd: "/clear", desc: "Очистить сообщения текущего чата", key: null },
+  { cmd: "/settings", desc: "Открыть настройки функций, тем и шрифтов", key: null }
+];
+
+let appState = {
+  active_provider_id: "nvidia",
+  access_mode: "ask",
+  settings: {},
+  macros: [],
+  providers: [],
+  chats: []
+};
+
+let currentChatId = null;
+let pendingImages = [];
+let isGenerating = false;
+let abortController = null;
+let pendingPermissionResolver = null;
+let modalEditId = null;
+let slashSelectedIndex = 0;
+let idleTimer = null;
+let lastSeenClipboard = "";
+let installedPlugins = [];
+let chatFontSize = Number(localStorage.getItem("kasper_font_size")) || 13.5;
+
+function apiHeaders(extra = {}) {
+  return {
+    "Content-Type": "application/json",
+    "X-Kasper-Token": SESSION_TOKEN,
+    ...extra
+  };
+}
+
+function getTempValue() {
+  const raw = appState.settings && appState.settings.temperature;
+  const num = Number(raw ?? 0.35);
+  return Number.isFinite(num) ? Math.min(1.5, Math.max(0, num)) : 0.35;
+}
+
+function applyTheme(themeName) {
+  ALL_THEMES.forEach(t => document.body.classList.remove("theme-" + t));
+  if (themeName && themeName !== "amber") {
+    document.body.classList.add("theme-" + themeName);
+  }
+}
+
+const FONT_WEIGHT_LABELS = {
+  300: "Тонкий (300)",
+  400: "Обычный (400)",
+  500: "Средний (500)",
+  600: "Полужирный (600)",
+  700: "Жирный (700)"
+};
+
+function applyFontFamily(fontVal) {
+  const chosen = fontVal || "'Cascadia Code', 'JetBrains Mono', monospace";
+  document.documentElement.style.setProperty("--font-mono", chosen);
+  document.body.style.fontFamily = chosen;
+}
+
+function applyFontWeight(weightVal) {
+  const w = Math.min(700, Math.max(300, Number(weightVal) || 400));
+  const boldW = Math.min(900, w + 200);
+  document.documentElement.style.setProperty("--font-weight", String(w));
+  document.documentElement.style.setProperty("--font-weight-bold", String(boldW));
+  document.body.style.fontWeight = String(w);
+  const slider = document.getElementById("cfg_font_weight");
+  const lbl = document.getElementById("cfg_font_weight_val");
+  if (slider) slider.value = String(w);
+  if (lbl) lbl.textContent = FONT_WEIGHT_LABELS[w] || String(w);
+}
+
+function onFontWeightInput(val) {
+  applyFontWeight(val);
+}
+
+function toggleTopMenu(forceState = null, ev = null) {
+  if (ev) ev.stopPropagation();
+  const drop = document.getElementById("topDropdown");
+  if (!drop) return;
+  if (forceState === null) drop.classList.toggle("open");
+  else drop.classList.toggle("open", !!forceState);
+}
+
+document.addEventListener("click", (e) => {
+  const wrap = document.getElementById("topMenuWrap");
+  if (wrap && !wrap.contains(e.target)) toggleTopMenu(false);
+});
+
+function toggleCanvasPanel(forceState = null) {
+  const s = appState.settings || {};
+  if (forceState === true && s.enable_canvas === false) {
+    setHint("Live Canvas выключен в настройках");
+    return;
+  }
+  const panel = document.getElementById("canvasPanel");
+  if (forceState === null) panel.classList.toggle("open");
+  else panel.classList.toggle("open", !!forceState);
+}
+
+function renderInCanvas(code, lang = "html") {
+  const s = appState.settings || {};
+  if (s.enable_canvas === false) {
+    setHint("Включи Live Canvas в настройках");
+    return;
+  }
+  toggleCanvasPanel(true);
+  const frame = document.getElementById("canvasFrame");
+  const safeCode = String(code || "").replace(/<\/script>/gi, "<\\/script>");
+  if (/^(js|javascript)$/i.test(lang)) {
+    frame.srcdoc =
+      `<!DOCTYPE html><html><body style="background:#121216;color:#eee;font-family:monospace;margin:0;padding:12px;">` +
+      `<canvas id="c" width="600" height="400"></canvas><script>${safeCode}<\/script></body></html>`;
+  } else {
+    frame.srcdoc = code;
+  }
+}
+
+function clearCanvas() {
+  document.getElementById("canvasFrame").srcdoc = "";
+}
+
+function buildThinkingSummaryHTML(isDancing = true) {
+  const s = appState.settings || {};
+  if (s.enable_emotions === false) {
+    return `✻ Thinking…`;
+  }
+  const cls = isDancing ? "mini-kasper-dancer" : "mini-kasper-dancer paused";
+  return `<span class="thinking-summary-row"><span>✻ Thinking…</span><span class="mini-kasper-stage"><img class="${cls}" src="${ACTIVE_MASCOT_SRC}" alt="Kasper" /><span class="mini-music-note">♪</span></span></span>`;
+}
+
+function setMascotState(mood) {
+  const wrap = document.getElementById("mascotWrap");
+  if (!wrap) return;
+  wrap.classList.remove("idle", "thinking", "coding", "pcwork", "happy", "error", "sleep");
+  const s = appState.settings || {};
+  if (s.enable_emotions === false) {
+    if (mood === "thinking" || mood === "pcwork") wrap.classList.add("thinking");
+    return;
+  }
+  if (s.chat_profile === "code" && mood !== "error" && mood !== "sleep") {
+    wrap.classList.add("coding");
+  }
+  if (mood) {
+    wrap.classList.add(mood);
+  }
+}
+
+function pokeMascot() {
+  setMascotState("happy");
+  playDoneChime(false);
+  setTimeout(() => {
+    if (!isGenerating) setMascotState("idle");
+  }, 1300);
+}
+
+function resetIdleTimer() {
+  if (idleTimer) clearTimeout(idleTimer);
+  if (!isGenerating) setMascotState("idle");
+  idleTimer = setTimeout(() => {
+    if (!isGenerating) setMascotState("sleep");
+  }, 180000);
+}
+
+function syncReasoningUI() {
+  const s = appState.settings || {};
+  const curId = s.reasoning_level || "medium";
+  let idx = REASONING_STEPS.findIndex(x => x.id === curId);
+  if (idx < 0) idx = 2;
+  const stepObj = REASONING_STEPS[idx];
+
+  const wrap = document.getElementById("reasoningControlWrap");
+  if (wrap) wrap.classList.toggle("hidden", s.enable_reasoning_level === false);
+
+  const topSlider = document.getElementById("reasoningSlider");
+  const topLabel = document.getElementById("reasoningValLabel");
+  if (topSlider) topSlider.value = String(idx);
+  if (topLabel) topLabel.textContent = stepObj.label;
+
+  const cfgSlider = document.getElementById("cfg_reasoning_slider");
+  const cfgLabel = document.getElementById("cfg_reasoning_val");
+  if (cfgSlider) cfgSlider.value = String(idx);
+  if (cfgLabel) cfgLabel.textContent = stepObj.label;
+}
+
+function onReasoningSliderInput(rawIdx) {
+  const idx = Math.min(3, Math.max(0, Number(rawIdx) || 0));
+  const stepObj = REASONING_STEPS[idx];
+  appState.settings.reasoning_level = stepObj.id;
+  syncReasoningUI();
+}
+
+async function onReasoningSliderChange(rawIdx) {
+  onReasoningSliderInput(rawIdx);
+  await persistState();
+}
+
+function updateTopPills() {
+  const s = appState.settings || {};
+
+  if (s.enable_swarm === false) s.swarm_active = false;
+  if (s.enable_battle === false) s.battle_active = false;
+  if (s.enable_canvas === false) toggleCanvasPanel(false);
+  if (s.enable_profile_switch === false) s.chat_profile = "everyday";
+
+  
+
+  syncReasoningUI();
+
+  const profBtn = document.getElementById("profileMenuItem");
+  const showProf = s.enable_profile_switch !== false;
+  if (profBtn) {
+    if (s.chat_profile === "code") {
+      profBtn.textContent = "💻 Критерий: Код";
+      profBtn.className = "menu-drop-item active-cyan" + (showProf ? "" : " hidden");
+    } else {
+      profBtn.textContent = "💬 Критерий: Повседнев";
+      profBtn.className = "menu-drop-item active-ok" + (showProf ? "" : " hidden");
+    }
+  }
+
+  const swarmBtn = document.getElementById("swarmMenuItem");
+  const showSwarm = s.enable_swarm === true;
+  if (swarmBtn) {
+    swarmBtn.textContent = s.swarm_active ? "🐝 Рой агентов: ВКЛ" : "🐝 Рой агентов: ВЫКЛ";
+    swarmBtn.className = "menu-drop-item" + (s.swarm_active ? " active-gold" : "") + (showSwarm ? "" : " hidden");
+  }
+
+  const batBtn = document.getElementById("battleMenuItem");
+  const showBat = s.enable_battle !== false;
+  if (batBtn) {
+    batBtn.textContent = s.battle_active ? "⚔️ Битва ИИ: ВКЛ" : "⚔️ Битва ИИ: ВЫКЛ";
+    batBtn.className = "menu-drop-item" + (s.battle_active ? " active-pink" : "") + (showBat ? "" : " hidden");
+  }
+
+  const canBtn = document.getElementById("canvasMenuItem");
+  const showCan = s.enable_canvas !== false;
+  if (canBtn) canBtn.classList.toggle("hidden", !showCan);
+
+  const circleBtn = document.getElementById("circleDockBtn");
+  if (circleBtn) circleBtn.style.display = s.enable_circle_search === false ? "none" : "";
+
+  const plugBadge = document.getElementById("pluginsMenuBadge");
+  if (plugBadge) {
+    if (s.enable_plugins === false) {
+      plugBadge.textContent = "ВЫКЛ";
+      plugBadge.style.color = "var(--text-muted)";
+    } else {
+      const activeCnt = installedPlugins.filter(p => p.enabled).length;
+      plugBadge.textContent = installedPlugins.length ? `${activeCnt}/${installedPlugins.length}` : "";
+      plugBadge.style.color = "var(--cyan)";
+    }
+  }
+
+  const sep = document.getElementById("menuModesSep");
+  if (sep) sep.classList.toggle("hidden", !(showProf || showSwarm || showBat || showCan));
+}
+
+async function cycleProfile() {
+  if (appState.settings.enable_profile_switch === false) return;
+  appState.settings.chat_profile = appState.settings.chat_profile === "code" ? "everyday" : "code";
+  updateTopPills();
+  setMascotState("idle");
+  await persistState();
+}
+
+async function toggleSwarmMode() {
+  if (!appState.settings.enable_swarm) return;
+  appState.settings.swarm_active = !appState.settings.swarm_active;
+  if (appState.settings.swarm_active) appState.settings.battle_active = false;
+  updateTopPills();
+  await persistState();
+}
+
+async function toggleBattleMode() {
+  if (appState.settings.enable_battle === false) return;
+  appState.settings.battle_active = !appState.settings.battle_active;
+  if (appState.settings.battle_active) appState.settings.swarm_active = false;
+  updateTopPills();
+  await persistState();
+}
+
+function buildSystemPrompt(memoryContent = "", isBattleFighter = false, swarmRole = "") {
+  const s = appState.settings || {};
+  const ruRule = s.ru_thinking
+    ? "ВАЖНО: Всегда веди свои внутренние размышления (thinking / reasoning), анализ и итоговый ответ пользователю строго на русском языке."
+    : "Отвечай пользователю на русском языке.";
+
+  let profileRule = "";
+  if (s.enable_profile_switch !== false) {
+    profileRule = s.chat_profile === "code"
+      ? "КРИТЕРИЙ: [РЕЖИМ КОДА] — строгий инженерный стиль, готовый рабочий код, точные команды и проверка ошибок."
+      : "КРИТЕРИЙ: [ПОВСЕДНЕВ] — живое и понятное общение простым языком без лишнего жаргона.";
+  }
+
+  let reasoningRule = "";
+  const lvl = s.reasoning_level || "medium";
+  if (lvl === "off") reasoningRule = "ГЛУБИНА РАССУЖДЕНИЯ: [ВЫКЛЮЧЕНА] — отвечай сразу по существу без долгих размышлений.";
+  else if (lvl === "low") reasoningRule = "ГЛУБИНА РАССУЖДЕНИЯ: [НИЗКАЯ] — быстро и прямо по сути.";
+  else if (lvl === "high") reasoningRule = "ГЛУБИНА РАССУЖДЕНИЯ: [МАКСИМАЛЬНАЯ] — глубокий пошаговый разбор всех деталей и рисков.";
+  else reasoningRule = "ГЛУБИНА РАССУЖДЕНИЯ: [СРЕДНЯЯ] — чёткая логика и структура.";
+
+  let swarmRule = "";
+  if (swarmRole === "architect") {
+    swarmRule = "\nЭТАП 1 — АРХИТЕКТОР: Составь чёткий план действий, структуру файлов и риски для последнего запроса пользователя.";
+  } else if (swarmRole === "coder") {
+    swarmRule = "\nЭТАП 2 — КОДЕР: Опираясь на план архитектора, реализуй решение и создай/обнови нужные файлы через инструменты.";
+  } else if (swarmRole === "tester") {
+    swarmRule = "\nЭТАП 3 — ТЕСТИРОВЩИК: Проверь результат (запуском скрипта, проверкой синтаксиса или вывода) и дай финальный итог.";
+  }
+
+  const memBlock = (s.enable_memory !== false && memoryContent) ? `\n\n[ДОЛГАЯ ПАМЯТЬ]\n${memoryContent}\n` : "";
+
+  if (appState.access_mode === "chat" || isBattleFighter) {
+    return `Ты — Kasper, ИИ-ассистент в терминале.\n${profileRule}\n${reasoningRule}\n${ruRule}${swarmRule}${memBlock}`;
+  }
+
+  const projDir = getProjectsDir();
+  const tools = [
+    `"create_project" — создать отдельную папку для нового проекта внутри папки проектов и (опционально) начальные файлы. Аргументы: {"name": "имя_проекта", "files": {"index.html": "..."}}`,
+    `"powershell" — выполнить команду PowerShell (выполняется в папке проектов). Аргументы: {"command": "..."}`,
+    `"read_file" — прочитать файл. Аргументы: {"path": "..."}`,
+    `"write_file" — создать или перезаписать файл (с авто-бэкапом). Аргументы: {"path": "имя_проекта/файл", "content": "..."}`,
+    `"list_dir" — показать список файлов и папок. Аргументы: {"path": "..."}`
+  ];
+  if (s.enable_screenshot !== false) tools.push(`"screenshot" — сделать скриншот экрана. Аргументы: {}`);
+  if (s.enable_gui_control) tools.push(`"gui_input" — мышь/клавиатура. Аргументы: {"action": "click|double_click|right_click|move|scroll|type|hotkey", "x": 0, "y": 0, "text": "", "keys": "", "delta": -300}`);
+  if (s.enable_web !== false) tools.push(`"fetch_url" — прочитать веб-страницу. Аргументы: {"url": "https://..."}`);
+  if (s.enable_doc_reader !== false) tools.push(`"read_doc" — прочитать ZIP, DOCX, XLSX или PDF. Аргументы: {"path": "..."}`);
+  if (s.enable_smart_index !== false) tools.push(`"search_index" — поиск по проиндексированным файлам. Аргументы: {"folder": "...", "query": "..."}`);
+  if (s.enable_memory !== false) tools.push(`"save_memory" — записать факт в MEMORY.md. Аргументы: {"note": "..."}`);
+
+  let claudeSkillsBlock = "";
+  if (s.enable_plugins !== false) {
+    const activePl = installedPlugins.filter(p => p.enabled);
+    const skillItems = [];
+    activePl.forEach(p => {
+      (p.skills || []).forEach(sk => {
+        skillItems.push(`- ${sk.name}: ${sk.description}`);
+      });
+      if (p.kind === "python") {
+        tools.push(`"plugin_${p.id}" — плагин «${p.title}»: ${p.description}. Аргументы: {"query": "...", "args": {...}}`);
+      }
+      Object.keys(p.mcp_servers || {}).forEach(srv => {
+        const sClean = srv.replace(/[^A-Za-z0-9_]/g, "_").replace(/^_+|_+$/g, "") || "srv";
+        tools.push(`"mcp__${sClean}__*" — инструменты MCP-сервера Claude «${srv}»`);
+      });
+    });
+    if (skillItems.length) {
+      tools.push(`"read_skill" — загрузить полную инструкцию навыка Claude Code. Аргументы: {"skill_name": "..."}`);
+      claudeSkillsBlock = `\n\n[АКТИВНЫЕ НАВЫКИ CLAUDE CODE]\nЕсли задача подходит под один из навыков ниже, СНАЧАЛА вызови read_skill({"skill_name": "..."}) и следуй его инструкциям:\n${skillItems.join("\n")}`;
+    }
+  }
+
+  return `Ты — Kasper, автономный ИИ-агент в Windows. Пользовательская папка для проектов: ${projDir}.
+ПРАВИЛО ПРОЕКТОВ: Все относительные пути работают от ${projDir}. Когда пользователь просит создать проект, сайт, бота, игру или скрипт — ОБЯЗАТЕЛЬНО создай для него отдельную подпапку с понятным названием внутри ${projDir} (вызови create_project или укажи путь вида "название_проекта/файл" в write_file) и складывай все файлы этого проекта только в эту подпапку.
+${profileRule}
+${reasoningRule}
+${ruRule}${swarmRule}${memBlock}
+
+Инструменты:
+${tools.map((t, i) => `${i + 1}. ${t}`).join("\n")}${claudeSkillsBlock}
+
+ВАЖНО: Если для выполнения задачи нужно посмотреть папку, прочитать или создать файл, выполнить команду или сделать скриншот — СРАЗУ вызывай нужный инструмент (через вызов функции или блок <tool_call>{"tool": "...", "args": {...}}</tool_call>). Не пиши фразы вроде «Посмотрим...» или «Создаю файл...» без самого вызова инструмента.`;
+}
+
+function playDoneChime(force = false) {
+  if (!force && !(appState.settings && appState.settings.enable_sound)) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [587.33, 880.0].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+      gain.gain.setValueAtTime(0.08, now + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.17);
+    });
+  } catch (e) {}
+}
+
+function getActiveProvider() {
+  if (!Array.isArray(appState.providers) || appState.providers.length === 0) return null;
+  return appState.providers.find(p => p.id === appState.active_provider_id) || appState.providers[0];
+}
+
+
+
+async function hideToTray() {
+  try {
+    await fetch("/api/hide_tray", { method: "POST", headers: apiHeaders(), body: "{}" });
+  } catch (e) {}
+}
+
+async function init() {
+  try {
+    const res = await fetch("/api/state", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+    if (res.ok) {
+      const loaded = await res.json();
+      if (loaded && typeof loaded === "object") {
+        appState = loaded;
+      }
+    }
+  } catch (e) {
+    setHint("Локальный режим без загрузки профиля");
+  }
+
+  if (!appState.access_mode) appState.access_mode = "ask";
+  if (!appState.settings) appState.settings = {};
+  if (!Array.isArray(appState.providers)) appState.providers = [];
+  if (!Array.isArray(appState.chats)) appState.chats = [];
+
+  applyTheme(appState.settings.theme || "amber");
+  applyFontFamily(appState.settings.font_family);
+  applyFontWeight(appState.settings.font_weight || 400);
+  applyUniqueTheme(
+    appState.settings.unique_theme || "",
+    appState.settings.video_dim ?? 0.55,
+    appState.settings.video_scale ?? 1.0
+  );
+  await refreshPluginsList();
+  updateModeLabel();
+  updateTopPills();
+  renderSelectors();
+  renderMacroBar();
+
+  if (appState.chats.length > 0) {
+    currentChatId = appState.chats[0].id;
+  } else {
+    createNewChat(false);
+  }
+
+  renderChatList();
+  renderTerminal();
+  applyChatZoom(chatFontSize);
+  resetIdleTimer();
+  startClipboardWatcherLoop();
+  startCircleHotkeyPollLoop();
+}
+
+function startClipboardWatcherLoop() {
+  setInterval(async () => {
+    if (!appState.settings || !appState.settings.enable_clipboard_watcher || isGenerating) return;
+    try {
+      const res = await fetch("/api/clipboard", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+      if (!res.ok) return;
+      const data = await res.json();
+      const txt = (data.text || "").trim();
+      if (txt && txt !== lastSeenClipboard) {
+        lastSeenClipboard = txt;
+        if (txt.length > 25 && /(Traceback|Exception|Error:|Ошибка|Fatal|Failed)/i.test(txt)) {
+          setHint("📋 В буфере обнаружена ошибка! Напиши: разбери @clip");
+        }
+      }
+    } catch (e) {}
+  }, 4000);
+}
+
+async function persistState() {
+  try {
+    await fetch("/api/save", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify(appState)
+    });
+  } catch (e) {}
+}
+
+async function persistChat(chat) {
+  if (!chat || !chat.id) return;
+  try {
+    await fetch("/api/chat/save", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ chat })
+    });
+  } catch (e) {}
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("collapsed");
+}
+
+function cycleAccessMode() {
+  const idx = ACCESS_MODES.findIndex(m => m.id === appState.access_mode);
+  appState.access_mode = ACCESS_MODES[(idx + 1) % ACCESS_MODES.length].id;
+  updateModeLabel();
+  persistState();
+}
+
+function updateModeLabel() {
+  const m = ACCESS_MODES.find(x => x.id === appState.access_mode) || ACCESS_MODES[0];
+  const el = document.getElementById("modeToggle");
+  el.textContent = m.label;
+  el.className = "mode-toggle " + m.cls;
+}
+
+function renderMacroBar() {
+  const bar = document.getElementById("macroBar");
+  if (!appState.settings || appState.settings.enable_macros === false) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  bar.innerHTML = "";
+  (appState.macros || []).forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = "macro-chip";
+    btn.textContent = m.label;
+    btn.onclick = () => {
+      if (!isGenerating) {
+        document.getElementById("promptInput").value = m.prompt;
+        sendMessage();
+      }
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function renderSelectors() {
+  const provSel = document.getElementById("providerSelect");
+  const modSel = document.getElementById("modelSelect");
+  const dot = document.getElementById("keyDot");
+
+  provSel.innerHTML = "";
+  appState.providers.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.name;
+    if (p.id === appState.active_provider_id) opt.selected = true;
+    provSel.appendChild(opt);
+  });
+
+  const active = getActiveProvider();
+  if (!active) return;
+  if (dot) {
+    dot.className = (active.api_key && active.api_key.trim().length > 2) ? "status-dot ok" : "status-dot no";
+  }
+
+  modSel.innerHTML = "";
+  const list = active.models && active.models.length ? [...active.models] : [active.selected_model || "gpt-4o"];
+  if (active.selected_model && !list.includes(active.selected_model)) {
+    list.unshift(active.selected_model);
+  }
+  list.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m;
+    opt.textContent = m;
+    if (m === active.selected_model) opt.selected = true;
+    modSel.appendChild(opt);
+  });
+}
+
+async function onProviderChange() {
+  appState.active_provider_id = document.getElementById("providerSelect").value;
+  renderSelectors();
+  renderTerminal();
+  await persistState();
+}
+
+async function onModelChange() {
+  const active = getActiveProvider();
+  if (!active) return;
+  active.selected_model = document.getElementById("modelSelect").value;
+  renderTerminal();
+  await persistState();
+}
+
+async function addCustomModelPrompt() {
+  const active = getActiveProvider();
+  if (!active) return;
+  const modelId = prompt(`ID модели для ${active.name}:`);
+  if (!modelId || !modelId.trim()) return;
+  const clean = modelId.trim();
+  if (!Array.isArray(active.models)) active.models = [];
+  if (!active.models.includes(clean)) active.models.unshift(clean);
+  active.selected_model = clean;
+  renderSelectors();
+  renderTerminal();
+  await persistState();
+}
+
+async function fetchProviderModels() {
+  const active = getActiveProvider();
+  if (!active || !active.base_url) return;
+  setHint(`Запрос моделей с ${active.name}...`);
+  try {
+    const res = await fetch("/api/models", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ base_url: active.base_url, api_key: active.api_key })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (data.models && data.models.length > 0) {
+      active.models = data.models;
+      if (!active.models.includes(active.selected_model)) {
+        active.selected_model = active.models[0];
+      }
+      renderSelectors();
+      renderTerminal();
+      await persistState();
+      setHint(`Загружено моделей: ${data.models.length}`);
+    } else {
+      setHint("Список моделей пуст");
+    }
+  } catch (e) {
+    setHint("Ошибка: " + e.message);
+  }
+}
+
+function switchSettingsTab(tabName, btnEl = null) {
+  document.querySelectorAll("#settingsModal .prov-tab").forEach(b => b.classList.remove("active"));
+  const targetBtn = btnEl || document.querySelector(`#settingsModal .prov-tab[data-tab="${tabName}"]`);
+  if (targetBtn) targetBtn.classList.add("active");
+  document.querySelectorAll(".settings-pane").forEach(p => p.classList.remove("active"));
+  const pane = document.getElementById("pane_" + tabName);
+  if (pane) pane.classList.add("active");
+}
+
+function renderFightersChecklist() {
+  const box = document.getElementById("fightersChecklist");
+  box.innerHTML = "";
+  const selected = new Set((appState.settings && appState.settings.battle_fighters) || []);
+  appState.providers.forEach(p => {
+    (p.models || []).forEach(m => {
+      const key = `${p.id}::${m}`;
+      const row = document.createElement("label");
+      row.className = "fighter-chk-row";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.value = key;
+      chk.checked = selected.has(key);
+      const span = document.createElement("span");
+      span.textContent = `[${p.name}] ${m}`;
+      row.appendChild(chk);
+      row.appendChild(span);
+      box.appendChild(row);
+    });
+  });
+}
+
+function openSettingsModal(initialTab = "brain") {
+  const s = appState.settings || {};
+  SETTINGS_BOOL_KEYS.forEach(k => {
+    const el = document.getElementById("cfg_" + k);
+    if (el) el.checked = !!s[k];
+  });
+  document.getElementById("cfg_projects_dir").value = s.projects_dir || WORK_DIR;
+  document.getElementById("cfg_tg_token").value = s.tg_token || "";
+  document.getElementById("cfg_tg_chat_id").value = s.tg_chat_id || "";
+  document.getElementById("cfg_nim_relay_url").value = s.nim_relay_url || "";
+  document.getElementById("cfg_proxy_url").value = s.proxy_url || "";
+  document.getElementById("cfg_circle_hotkey").value = s.circle_hotkey ?? "Ctrl+Shift+Space";
+  refreshCircleHotkeyStatus();
+  document.getElementById("cfg_theme").value = s.theme || "amber";
+  document.getElementById("cfg_font_family").value = s.font_family || "'Cascadia Code', 'JetBrains Mono', monospace";
+  applyFontWeight(s.font_weight || 400);
+  draftUniqueTheme = s.unique_theme || "";
+  const dimPct = Math.round(Number(s.video_dim ?? 0.55) * 100);
+  document.getElementById("cfg_video_dim").value = String(dimPct);
+  document.getElementById("cfg_video_dim_val").textContent = dimPct + "%";
+  const scalePct = Math.round(Number(s.video_scale ?? 1.0) * 100);
+  document.getElementById("cfg_video_scale").value = String(scalePct);
+  document.getElementById("cfg_video_scale_val").textContent = scalePct === 100 ? "100% (Авто)" : scalePct + "%";
+  renderUniqueThemesGrid();
+  document.getElementById("cfg_temperature").value = getTempValue();
+  syncReasoningUI();
+  renderFightersChecklist();
+  refreshPluginsList();
+  modalEditId = appState.active_provider_id;
+  renderModalTabs();
+  loadProviderIntoForm(modalEditId);
+  switchSettingsTab(initialTab);
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function openApiModal(editId = null) {
+  openSettingsModal("api");
+}
+
+function closeSettingsModal() {
+  document.querySelectorAll("#uniqueThemesGrid video").forEach(v => v.pause());
+  document.getElementById("settingsModal").classList.remove("open");
+  document.getElementById("richTooltip").classList.remove("visible");
+  applyTheme((appState.settings && appState.settings.theme) || "amber");
+  applyFontFamily(appState.settings && appState.settings.font_family);
+  applyFontWeight((appState.settings && appState.settings.font_weight) || 400);
+  applyUniqueTheme(
+    (appState.settings && appState.settings.unique_theme) || "",
+    appState.settings && appState.settings.video_dim !== undefined ? appState.settings.video_dim : 0.55,
+    appState.settings && appState.settings.video_scale !== undefined ? appState.settings.video_scale : 1.0
+  );
+}
+
+async function saveSettingsModal() {
+  const nextSettings = { ...appState.settings };
+  SETTINGS_BOOL_KEYS.forEach(k => {
+    const el = document.getElementById("cfg_" + k);
+    if (el) nextSettings[k] = el.checked;
+  });
+  nextSettings.projects_dir = document.getElementById("cfg_projects_dir").value.trim() || WORK_DIR;
+  nextSettings.tg_token = document.getElementById("cfg_tg_token").value.trim();
+  nextSettings.tg_chat_id = document.getElementById("cfg_tg_chat_id").value.trim();
+  nextSettings.nim_relay_url = document.getElementById("cfg_nim_relay_url").value.trim();
+  nextSettings.proxy_url = document.getElementById("cfg_proxy_url").value.trim();
+  nextSettings.circle_hotkey = document.getElementById("cfg_circle_hotkey").value.trim();
+  nextSettings.theme = document.getElementById("cfg_theme").value;
+  nextSettings.font_family = document.getElementById("cfg_font_family").value;
+  nextSettings.font_weight = Number(document.getElementById("cfg_font_weight").value) || 400;
+  nextSettings.unique_theme = draftUniqueTheme;
+  nextSettings.video_dim = Math.min(0.95, Math.max(0, Number(document.getElementById("cfg_video_dim").value) / 100));
+  nextSettings.video_scale = Math.min(1.5, Math.max(0.6, Number(document.getElementById("cfg_video_scale").value) / 100));
+
+  const sliderIdx = Number(document.getElementById("cfg_reasoning_slider").value);
+  nextSettings.reasoning_level = (REASONING_STEPS[sliderIdx] || REASONING_STEPS[2]).id;
+
+  const rawTemp = Number(document.getElementById("cfg_temperature").value);
+  nextSettings.temperature = Number.isFinite(rawTemp) ? Math.min(1.5, Math.max(0, rawTemp)) : 0.35;
+
+  const picked = [];
+  document.querySelectorAll("#fightersChecklist input[type='checkbox']:checked").forEach(c => picked.push(c.value));
+  nextSettings.battle_fighters = picked;
+  if (!nextSettings.enable_battle) nextSettings.battle_active = false;
+  if (!nextSettings.enable_swarm) nextSettings.swarm_active = false;
+  if (!nextSettings.enable_canvas) toggleCanvasPanel(false);
+  if (!nextSettings.enable_profile_switch) nextSettings.chat_profile = "everyday";
+
+  appState.settings = nextSettings;
+  applyTheme(nextSettings.theme);
+  applyFontFamily(nextSettings.font_family);
+  updateTopPills();
+  renderMacroBar();
+  renderSlashPopup();
+  renderTerminal();
+  await persistState();
+  closeSettingsModal();
+  setHint("Настройки применены и сохранены");
+}
+
+const richTooltip = document.getElementById("richTooltip");
+document.querySelectorAll(".toggle-row[data-tip-title]").forEach(row => {
+  row.addEventListener("mouseenter", () => {
+    document.getElementById("richTooltipTitle").textContent = row.getAttribute("data-tip-title");
+    document.getElementById("richTooltipBody").textContent = row.getAttribute("data-tip-body");
+    richTooltip.classList.add("visible");
+  });
+  row.addEventListener("mousemove", (e) => {
+    const pad = 14;
+    let left = e.clientX + pad;
+    let top = e.clientY + pad;
+    const rect = richTooltip.getBoundingClientRect();
+    if (left + rect.width > window.innerWidth - 10) left = e.clientX - rect.width - pad;
+    if (top + rect.height > window.innerHeight - 10) top = e.clientY - rect.height - pad;
+    richTooltip.style.left = Math.max(8, left) + "px";
+    richTooltip.style.top = Math.max(8, top) + "px";
+  });
+  row.addEventListener("mouseleave", () => richTooltip.classList.remove("visible"));
+});
+
+function renderModalTabs() {
+  const box = document.getElementById("modalProviderTabs");
+  box.innerHTML = "";
+  appState.providers.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "prov-tab" + (p.id === modalEditId ? " active" : "");
+    btn.textContent = p.name;
+    btn.onclick = () => {
+      modalEditId = p.id;
+      renderModalTabs();
+      loadProviderIntoForm(p.id);
+    };
+    box.appendChild(btn);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "prov-tab" + (modalEditId === "__new__" ? " active" : "");
+  addBtn.textContent = "+ New API";
+  addBtn.onclick = () => {
+    modalEditId = "__new__";
+    renderModalTabs();
+    document.getElementById("editProvName").value = "";
+    document.getElementById("editProvUrl").value = "";
+    document.getElementById("editProvKey").value = "";
+    document.getElementById("editProvModels").value = "";
+  };
+  box.appendChild(addBtn);
+}
+
+function loadProviderIntoForm(id) {
+  const p = appState.providers.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editProvName").value = p.name || "";
+  document.getElementById("editProvUrl").value = p.base_url || "";
+  document.getElementById("editProvKey").value = p.api_key || "";
+  document.getElementById("editProvModels").value = (p.models || []).join("\n");
+}
+
+async function saveProviderModal() {
+  const name = document.getElementById("editProvName").value.trim() || "Custom API";
+  const urlInput = document.getElementById("editProvUrl");
+  const base_url = urlInput.value.trim().replace(/\/+$/, "");
+  const api_key = document.getElementById("editProvKey").value.trim();
+  const models = document.getElementById("editProvModels").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (!base_url) {
+    urlInput.focus();
+    setHint("Укажи Base URL провайдера");
+    return;
+  }
+
+  if (modalEditId === "__new__") {
+    const newId = "prov_" + Date.now();
+    appState.providers.push({
+      id: newId,
+      name,
+      base_url,
+      api_key,
+      selected_model: models[0] || "gpt-4o",
+      models: models.length ? models : ["gpt-4o"]
+    });
+    appState.active_provider_id = newId;
+  } else {
+    const p = appState.providers.find(x => x.id === modalEditId);
+    if (p) {
+      p.name = name;
+      p.base_url = base_url;
+      p.api_key = api_key;
+      if (models.length) {
+        p.models = models;
+        if (!models.includes(p.selected_model)) p.selected_model = models[0];
+      }
+      appState.active_provider_id = p.id;
+    }
+  }
+  renderSelectors();
+  renderTerminal();
+  await persistState();
+  setHint("API-провайдер сохранён");
+}
+
+async function deleteEditingProvider() {
+  if (modalEditId === "__new__" || appState.providers.length <= 1) {
+    return;
+  }
+  appState.providers = appState.providers.filter(p => p.id !== modalEditId);
+  appState.active_provider_id = appState.providers[0].id;
+  modalEditId = appState.active_provider_id;
+  renderModalTabs();
+  loadProviderIntoForm(modalEditId);
+  renderSelectors();
+  renderTerminal();
+  await persistState();
+  setHint("Провайдер удалён");
+}
+
+function compressImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX_DIM = 1440;
+        let w = img.width;
+        let h = img.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w > h) {
+            h = Math.round(h * MAX_DIM / w);
+            w = MAX_DIM;
+          } else {
+            w = Math.round(w * MAX_DIM / h);
+            h = MAX_DIM;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleFiles(fileList) {
+  for (const file of fileList) {
+    if (file.type && file.type.startsWith("image/")) {
+      pendingImages.push(await compressImage(file));
+    }
+  }
+  document.getElementById("fileInput").value = "";
+  renderPendingImages();
+}
+
+function renderPendingImages() {
+  const strip = document.getElementById("pendingStrip");
+  strip.innerHTML = "";
+  pendingImages.forEach((src, idx) => {
+    const card = document.createElement("div");
+    card.className = "thumb-card";
+    card.innerHTML = `<img src="${src}" alt="attachment" /><button class="thumb-remove" onclick="removePending(${idx})">×</button>`;
+    strip.appendChild(card);
+  });
+}
+
+function removePending(idx) {
+  pendingImages.splice(idx, 1);
+  renderPendingImages();
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function createNewChat(save = true) {
+  if (isGenerating) return;
+  const id = "chat_" + Date.now();
+  appState.chats.unshift({ id, title: "new session", hasUntrustedWeb: false, messages: [] });
+  currentChatId = id;
+  pendingImages = [];
+  renderPendingImages();
+  renderChatList();
+  renderTerminal();
+  if (save) persistState();
+}
+
+function deleteChat(e, id) {
+  e.stopPropagation();
+  if (isGenerating) return;
+  const targetChat = appState.chats.find(c => c.id === id);
+  const title = (targetChat && targetChat.title) ? targetChat.title : "session";
+  if (!confirm(`Удалить чат «${title}»?`)) return;
+  appState.chats = appState.chats.filter(c => c.id !== id);
+  if (currentChatId === id) {
+    if (appState.chats.length > 0) currentChatId = appState.chats[0].id;
+    else createNewChat(false);
+  }
+  renderChatList();
+  renderTerminal();
+  persistState();
+}
+
+function getActiveChat() {
+  return appState.chats.find(c => c.id === currentChatId);
+}
+
+function renderChatList() {
+  const box = document.getElementById("chatList");
+  const query = (document.getElementById("chatSearch").value || "").toLowerCase().trim();
+  box.innerHTML = "";
+  appState.chats
+    .filter(c => !query || (c.title || "").toLowerCase().includes(query))
+    .forEach(chat => {
+      const div = document.createElement("div");
+      div.className = "chat-item" + (chat.id === currentChatId ? " active" : "");
+      div.onclick = () => {
+        if (!isGenerating) {
+          currentChatId = chat.id;
+          renderChatList();
+          renderTerminal();
+        }
+      };
+      const span = document.createElement("span");
+      span.className = "chat-item-title";
+      span.textContent = chat.title || "session";
+      const btn = document.createElement("button");
+      btn.className = "del-chat";
+      btn.textContent = "×";
+      btn.onclick = (e) => deleteChat(e, chat.id);
+      div.appendChild(span);
+      div.appendChild(btn);
+      box.appendChild(div);
+    });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatMarkdown(text) {
+  const s = appState.settings || {};
+  const canRunPy = s.enable_code_runner !== false;
+  const canCanvas = s.enable_canvas !== false;
+  const codeBlocks = [];
+  const inlineCodes = [];
+  const htmlTables = [];
+  const htmlLists = [];
+  const htmlBlocks = [];
+
+  let cleaned = String(text || "").replace(/\r\n/g, "\n");
+
+  cleaned = cleaned.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push({ lang: (lang || "text").trim(), code });
+    return `@@CODEBLOCK_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = inlineCodes.length;
+    inlineCodes.push(escapeHtml(code));
+    return `@@INLINECODE_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/(?:^|\n)(\|.+\|\n\|[-:| ]+\|\n(?:\|.+\|\n?)+)/g, (match, tbl) => {
+    const rows = tbl.trim().split("\n").filter(Boolean);
+    if (rows.length < 2) return match;
+    const parseRow = r => r.split("|").slice(1, -1).map(c => c.trim());
+    const headers = parseRow(rows[0]).map(h => `<th>${escapeHtml(h)}</th>`).join("");
+    const bodyRows = rows.slice(2).map(r => `<tr>${parseRow(r).map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
+    const idx = htmlTables.length;
+    htmlTables.push(`<table><thead><tr>${headers}</tr></thead><tbody>${bodyRows}</tbody></table>`);
+    return `\n@@HTMLTABLE_${idx}@@\n`;
+  });
+
+  cleaned = escapeHtml(cleaned);
+
+  cleaned = cleaned.replace(/^(#{1,4})\s+(.+)$/gm, (_, hashes, title) => {
+    const lvl = hashes.length;
+    const idx = htmlBlocks.length;
+    htmlBlocks.push(`<h${lvl}>${title}</h${lvl}>`);
+    return `@@HTMLBLOCK_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/^---$/gm, () => {
+    const idx = htmlBlocks.length;
+    htmlBlocks.push(`<hr>`);
+    return `@@HTMLBLOCK_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/(?:^&gt;\s?.+(?:\n&gt;\s?.+)*)/gm, (block) => {
+    const inner = block.split("\n").map(l => l.replace(/^&gt;\s?/, "")).join("<br>");
+    const idx = htmlBlocks.length;
+    htmlBlocks.push(`<blockquote>${inner}</blockquote>`);
+    return `@@HTMLBLOCK_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, href) => {
+    return `<a class="ext-link" data-href="${href}" onclick="openExternalLink(this)">${label}</a>`;
+  });
+
+  cleaned = cleaned.replace(/@@INLINECODE_(\d+)@@/g, (_, idx) => `<code>${inlineCodes[Number(idx)] || ""}</code>`);
+  cleaned = cleaned.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  cleaned = cleaned.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+
+  cleaned = cleaned.replace(/(?:^\s*[-*]\s+.+(?:\n\s*[-*]\s+.+)*)/gm, (block) => {
+    const items = block.split("\n").map(line => `<li>${line.replace(/^\s*[-*]\s+/, "")}</li>`).join("");
+    const idx = htmlLists.length;
+    htmlLists.push(`<ul>${items}</ul>`);
+    return `@@HTMLLIST_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/(?:^\s*\d+\.\s+.+(?:\n\s*\d+\.\s+.+)*)/gm, (block) => {
+    const items = block.split("\n").map(line => `<li>${line.replace(/^\s*\d+\.\s+/, "")}</li>`).join("");
+    const idx = htmlLists.length;
+    htmlLists.push(`<ol>${items}</ol>`);
+    return `@@HTMLLIST_${idx}@@`;
+  });
+
+  cleaned = cleaned.replace(/\n{2,}/g, "</p><p>");
+  cleaned = `<p>${cleaned.replace(/\n/g, "<br>")}</p>`;
+  cleaned = cleaned.replace(/<p>\s*(@@(?:HTMLTABLE|HTMLLIST|HTMLBLOCK|CODEBLOCK)_\d+@@)\s*<\/p>/g, "$1");
+
+  cleaned = cleaned.replace(/@@HTMLBLOCK_(\d+)@@/g, (_, idx) => htmlBlocks[Number(idx)] || "");
+  cleaned = cleaned.replace(/@@HTMLLIST_(\d+)@@/g, (_, idx) => htmlLists[Number(idx)] || "");
+  cleaned = cleaned.replace(/@@HTMLTABLE_(\d+)@@/g, (_, idx) => htmlTables[Number(idx)] || "");
+  cleaned = cleaned.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => {
+    const b = codeBlocks[Number(idx)];
+    const safeLang = escapeHtml(b.lang);
+    const isPy = /^(py|python|python3)$/i.test(b.lang);
+    const isHtmlOrJs = /^(html|htm|js|javascript|svg)$/i.test(b.lang);
+    const runBtn = (canRunPy && isPy) ? `<button class="run-code-btn" onclick="runCodeBlock(this)">▶ Запустить</button>` : "";
+    const canvasBtn = (canCanvas && isHtmlOrJs) ? `<button class="canvas-code-btn" data-lang="${safeLang}" onclick="openBlockInCanvas(this)">🖼 В Canvas</button>` : "";
+    return `<div class="code-block"><div class="code-head"><span>${safeLang}</span><div class="code-head-btns">${canvasBtn}${runBtn}<button class="copy-btn" onclick="copyCode(this)">copy</button></div></div><pre><code>${escapeHtml(b.code)}</code></pre></div>`;
+  });
+
+  return cleaned;
+}
+
+async function openExternalLink(el) {
+  const url = el.getAttribute("data-href") || "";
+  if (!url) return;
+  await fetch("/api/open_url", {
+    method: "POST",
+    headers: apiHeaders(),
+    body: JSON.stringify({ url })
+  });
+}
+
+function openBlockInCanvas(btn) {
+  const lang = btn.getAttribute("data-lang") || "html";
+  const code = btn.closest(".code-block").querySelector("code").textContent;
+  renderInCanvas(code, lang);
+}
+
+function copyCode(btn) {
+  const code = btn.closest(".code-block").querySelector("code").textContent;
+  navigator.clipboard.writeText(code);
+  btn.textContent = "copied!";
+  setTimeout(() => { btn.textContent = "copy"; }, 1200);
+}
+
+async function runCodeBlock(btn) {
+  const block = btn.closest(".code-block");
+  const code = block.querySelector("code").textContent;
+  btn.disabled = true;
+  btn.textContent = "выполняется...";
+  let outBox = block.querySelector(".code-run-output");
+  if (!outBox) {
+    outBox = document.createElement("div");
+    outBox.className = "code-run-output";
+    block.appendChild(outBox);
+  }
+  outBox.textContent = "Запуск Python...";
+  try {
+    const res = await fetch("/api/run_python", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ code })
+    });
+    const data = await res.json();
+    outBox.className = "code-run-output" + (data.ok ? "" : " err");
+    outBox.textContent = data.output || "(Готово)";
+  } catch (e) {
+    outBox.className = "code-run-output err";
+    outBox.textContent = "Ошибка: " + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "▶ Запустить";
+  }
+}
+
+async function rollbackBackup(btn) {
+  const backupPath = btn.getAttribute("data-backup") || "";
+  btn.disabled = true;
+  btn.textContent = "откат...";
+  try {
+    const res = await fetch("/api/restore", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ backup_path: backupPath })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      btn.textContent = "✓ откачено";
+      setHint("Файл восстановлен из бэкапа");
+    } else {
+      btn.textContent = "ошибка";
+      alert(data.error || "Ошибка отката");
+    }
+  } catch (e) {
+    btn.textContent = "ошибка";
+  }
+}
+
+function formatToolSummary(tool, args) {
+  if (tool === "powershell") return args.command || "";
+  if (tool === "write_file") return `${args.path || ""}\n--- содержание (${(args.content || "").length} симв.) ---\n${args.content || ""}`;
+  if (tool === "screenshot") return "Снимок текущего экрана Windows";
+  if (tool === "fetch_url") return args.url || "";
+  if (tool === "search_index") return `Папка: ${args.folder || WORK_DIR} | Запрос: ${args.query || ""}`;
+  return JSON.stringify(args, null, 2);
+}
+
+function renderToolCardHTML(t) {
+  const s = appState.settings || {};
+  const statusCls = t.status === "ok" ? "ok" : (t.status === "err" || t.status === "denied" ? "err" : "ask");
+  const statusText = {
+    ask: "ожидает разрешения",
+    running: "выполняется...",
+    ok: "выполнено",
+    err: "ошибка",
+    denied: "отклонено"
+  }[t.status] || t.status;
+
+  const titleLabel = {
+    powershell: "PowerShell",
+    write_file: "Write File",
+    read_file: "Read File",
+    list_dir: "List Directory",
+    screenshot: "Screen Capture",
+    fetch_url: "Web Fetch",
+    gui_input: "GUI Mouse/Key",
+    save_memory: "Memory Save",
+    create_project: "Create Project Folder",
+    read_doc: "Document/Archive",
+    search_index: "Smart Index Search"
+  }[t.tool] || t.tool;
+
+  let rollbackHtml = "";
+  if (t.backup_path && t.status === "ok" && s.enable_backups !== false) {
+    rollbackHtml = `<button class="btn-rollback" data-backup="${escapeHtml(t.backup_path)}" onclick="rollbackBackup(this)">↩ Откатить</button>`;
+  }
+
+  let permHtml = "";
+  if (t.status === "ask") {
+    permHtml = `<div class="perm-prompt"><span class="perm-q">Разрешить действие?</span><div class="perm-btns"><button class="btn-allow" onclick="resolvePermission(true)">Разрешить (Enter)</button><button class="btn-deny" onclick="resolvePermission(false)">Отклонить (Esc)</button></div></div>`;
+  }
+
+  const shotHtml = t.screenshot_url ? `<img class="tool-shot-preview" src="${t.screenshot_url}" alt="screenshot" onclick="openLightbox(this.src)" />` : "";
+  const outHtml = t.output ? `<details class="tool-out" ${t.status === "err" ? "open" : ""}><summary>Вывод инструмента</summary><pre>${escapeHtml(t.output)}</pre></details>` : "";
+
+  return `<div class="tool-card ${statusCls}"><div class="tool-head"><div class="tool-title"><span>⚡ ${escapeHtml(titleLabel)}</span></div><div class="tool-actions-right">${rollbackHtml}<span class="tool-badge ${statusCls}">${statusText}</span></div></div><div class="tool-cmd">${escapeHtml(formatToolSummary(t.tool, t.args || {}))}</div>${shotHtml}${permHtml}${outHtml}</div>`;
+}
+
+function renderToolActionsListHTML(actions) {
+  if (!Array.isArray(actions) || actions.length === 0) return "";
+  return actions.map(a => renderToolCardHTML(a)).join("");
+}
+
+function renderBattleHTML(battleData, msgIndex) {
+  const fighters = battleData.fighters || [];
+  const cardsHtml = fighters.map((f, idx) => {
+    const isWin = battleData.winnerIndex === idx;
+    const thinkHtml = f.reasoning ? `<details class="thinking-box"><summary>${buildThinkingSummaryHTML(false)}</summary><pre>${escapeHtml(f.reasoning)}</pre></details>` : "";
+    const bodyHtml = f.error ? `<div class="error-banner">${escapeHtml(f.error)}</div>` : formatMarkdown(f.content || "");
+    return `<div class="fighter-card ${isWin ? "winner" : ""}"><div class="fighter-head"><span class="fighter-name">⚔️ ${escapeHtml(f.shortModel)}</span><span class="fighter-meta">${escapeHtml(f.meta || "")}</span></div><div class="fighter-body">${thinkHtml}<div class="md-body">${bodyHtml}</div></div><div class="fighter-foot"><span style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(f.provName)}</span><button class="pick-winner-btn" onclick="selectBattleWinner(${msgIndex}, ${idx})">${isWin ? "🏆 Выбран" : "🏆 Выбрать ответом"}</button></div></div>`;
+  }).join("");
+  const judgeHtml = battleData.judgeText ? `<div class="judge-box"><div class="judge-head">⚖️ Вердикт судьи (${escapeHtml(battleData.judgeModel || "Main")})</div><div class="md-body">${formatMarkdown(battleData.judgeText)}</div></div>` : "";
+  return `<div class="battle-wrap"><div class="battle-banner"><span>⚔️ БИТВА НЕЙРОСЕТЕЙ · ${fighters.length} участника</span></div><div class="fighters-grid">${cardsHtml}</div>${judgeHtml}</div>`;
+}
+
+async function selectBattleWinner(msgIndex, fighterIdx) {
+  const chat = getActiveChat();
+  if (!chat || !chat.messages[msgIndex] || !chat.messages[msgIndex].battle) return;
+  const msg = chat.messages[msgIndex];
+  const fighter = msg.battle.fighters[fighterIdx];
+  if (!fighter) return;
+  msg.battle.winnerIndex = fighterIdx;
+  msg.content = fighter.content || "";
+  renderTerminal();
+  await persistChat(chat);
+}
+
+function renderTerminal() {
+  const scroll = document.getElementById("terminalScroll");
+  const chat = getActiveChat();
+  const prov = getActiveProvider();
+  const shortModel = prov && prov.selected_model ? prov.selected_model.split("/").pop() : "none";
+  const provName = prov ? prov.name : "API";
+
+  scroll.innerHTML = `<div class="cli-banner"><div class="mascot-wrap idle" id="mascotWrap" title="Кликни по Касперу!" onclick="pokeMascot()"><img id="bannerMascot" class="pixel-img" src="${ACTIVE_MASCOT_SRC}" alt="Kasper" /><div class="mascot-blink"></div><div class="mascot-glasses"></div><div class="mascot-sparkle">✦</div><div class="mascot-zzz">Zzz</div></div><div class="cli-banner-info"><div class="cli-title-row"><span class="cli-name">Kasper Code</span><span class="cli-ver">v3.8 · Modular Agent</span></div><div class="cli-sub"><span class="hl">${escapeHtml(shortModel)}</span> · ${escapeHtml(provName)} API</div><div class="cli-cwd" title="Папка проектов Каспера">📁 ${escapeHtml(getProjectsDir())}</div></div></div>`;
+  applyMascotZoom(chatFontSize / 13.5);
+  setMascotState("idle");
+  if (!chat) return;
+  chat.messages.forEach((m, idx) => {
+    if (m.role !== "tool_feedback") appendEntryDOM(m, false, idx);
+  });
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+function appendEntryDOM(m, isLive = false, msgIndex = -1) {
+  const s = appState.settings || {};
+  const scroll = document.getElementById("terminalScroll");
+  const wrap = document.createElement("div");
+  if (m.role === "user") {
+    wrap.className = "entry user-entry";
+    const line = document.createElement("div");
+    line.className = "user-line";
+    line.innerHTML = `<span class="user-chevron">&gt;</span><div class="user-text"></div>`;
+    line.querySelector(".user-text").textContent = m.content;
+    wrap.appendChild(line);
+    if (m.images && m.images.length > 0) {
+      const imgRow = document.createElement("div");
+      imgRow.className = "entry-images";
+      m.images.forEach(src => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "image";
+        img.onclick = () => openLightbox(img.src);
+        imgRow.appendChild(img);
+      });
+      wrap.appendChild(imgRow);
+    }
+  } else {
+    wrap.className = "entry assistant-entry";
+    const stageBadge = m.swarmLabel ? `<div class="swarm-stage-tag">${escapeHtml(m.swarmLabel)}</div>` : "";
+    wrap.innerHTML = `<div class="assistant-row"><span class="bullet-dot ${isLive ? "pulse" : ""}">●</span><div class="assistant-content">${stageBadge}<div class="thinking-slot"></div><div class="md-body"></div><div class="tool-slot"></div></div></div><div class="cooked-line"></div>`;
+    if (m.battle) {
+      wrap.querySelector(".md-body").innerHTML = renderBattleHTML(m.battle, msgIndex);
+    } else {
+      if (m.reasoning) {
+        wrap.querySelector(".thinking-slot").innerHTML = `<details class="thinking-box"><summary>${buildThinkingSummaryHTML(isLive)}</summary><pre>${escapeHtml(m.reasoning)}</pre></details>`;
+      } else if (isLive && (s.reasoning_level || "medium") !== "off") {
+        wrap.querySelector(".thinking-slot").innerHTML = `<details class="thinking-box" open><summary>${buildThinkingSummaryHTML(true)}</summary><pre></pre></details>`;
+      }
+      if (m.error) {
+        wrap.querySelector(".md-body").innerHTML = `<div class="error-banner">${escapeHtml(m.error)}</div>`;
+      } else if (m.content) {
+        wrap.querySelector(".md-body").innerHTML = formatMarkdown(m.content);
+      }
+    }
+    if (Array.isArray(m.toolActions) && m.toolActions.length > 0) {
+      wrap.querySelector(".tool-slot").innerHTML = renderToolActionsListHTML(m.toolActions);
+    } else if (m.toolAction) {
+      wrap.querySelector(".tool-slot").innerHTML = renderToolCardHTML(m.toolAction);
+    }
+    if (m.meta && s.enable_tok_stats !== false) {
+      wrap.querySelector(".cooked-line").innerHTML = `<span class="cooked-star">*</span> <span>${escapeHtml(m.meta)}</span>`;
+    }
+  }
+  scroll.appendChild(wrap);
+  scroll.scrollTop = scroll.scrollHeight;
+  return wrap;
+}
+
+function setHint(txt) {
+  document.getElementById("statusHint").textContent = txt;
+}
+
+function setRunningUI(running) {
+  isGenerating = running;
+  const btn = document.getElementById("runBtn");
+  btn.textContent = running ? "Stop" : "Run";
+  btn.classList.toggle("stop", running);
+  if (running) {
+    setMascotState("thinking");
+  } else {
+    document.querySelectorAll(".mini-kasper-dancer").forEach(el => el.classList.add("paused"));
+    setMascotState("happy");
+    setTimeout(() => {
+      if (!isGenerating) resetIdleTimer();
+    }, 1250);
+  }
+}
+
+function resolvePermission(allowed) {
+  if (pendingPermissionResolver) {
+    const fn = pendingPermissionResolver;
+    pendingPermissionResolver = null;
+    fn(allowed);
+  }
+}
+
+function askUserPermission() {
+  return new Promise(resolve => {
+    pendingPermissionResolver = resolve;
+  });
+}
+
+function handleRunOrStop() {
+  if (isGenerating) {
+    resolvePermission(false);
+    if (abortController) abortController.abort();
+    return;
+  }
+  sendMessage();
+}
+
+function nowHHMM() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+function parseSingleToolJson(rawBlock) {
+  let jsonStr = rawBlock.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  try {
+    const parsed = JSON.parse(jsonStr);
+    if (parsed && parsed.tool) {
+      return { tool: parsed.tool, args: parsed.args || {} };
+    }
+  } catch (e) {
+    try {
+      const sanitized = jsonStr.replace(/"((?:[^"\\]|\\.)*)"/g, (m) =>
+        m.replace(/\r/g, "\\r").replace(/\n/g, "\\n").replace(/\t/g, "\\t")
+      );
+      const parsed2 = JSON.parse(sanitized);
+      if (parsed2 && parsed2.tool) {
+        return { tool: parsed2.tool, args: parsed2.args || {} };
+      }
+    } catch (e2) {}
+  }
+  return null;
+}
+
+function extractToolCalls(rawText) {
+  const regex = /<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/gi;
+  const toolCalls = [];
+  let match;
+  while ((match = regex.exec(rawText)) !== null) {
+    const parsed = parseSingleToolJson(match[1]);
+    if (parsed) toolCalls.push(parsed);
+  }
+  const cleanText = rawText.replace(/<tool_call>[\s\S]*?<\/tool_call>/gi, "").trim();
+  if (!toolCalls.length) {
+    return { cleanText: rawText, toolCalls: [] };
+  }
+  return { cleanText, toolCalls };
+}
+
+function stripIncompleteToolTag(text) {
+  const withoutFull = text.replace(/<tool_call>[\s\S]*?<\/tool_call>/gi, "");
+  const idx = withoutFull.toLowerCase().indexOf("<tool_call>");
+  return idx !== -1 ? withoutFull.slice(0, idx).trim() : withoutFull.trim();
+}
+
+function getAllSlashCommands() {
+  const s = appState.settings || {};
+  const list = [...SLASH_COMMANDS];
+  if (s.enable_plugins !== false) {
+    installedPlugins.filter(p => p.enabled).forEach(p => {
+      (p.commands || []).forEach(c => {
+        if (c.cmd && !list.some(x => x.cmd === c.cmd)) {
+          list.push({ cmd: c.cmd, desc: `[Claude] ${c.description}`, key: null, template: c.template });
+        }
+      });
+    });
+  }
+  return list;
+}
+
+function getFilteredSlash(val) {
+  const s = appState.settings || {};
+  if (s.enable_slash === false || !val.startsWith("/") || val.includes(" ")) return [];
+  const token = val.split(/\s+/)[0].toLowerCase();
+  return getAllSlashCommands().filter(c => {
+    if (c.key && s[c.key] === false) return false;
+    return c.cmd.startsWith(token);
+  });
+}
+
+function renderSlashPopup() {
+  const popup = document.getElementById("slashPopup");
+  const list = getFilteredSlash(document.getElementById("promptInput").value);
+  if (!list.length) {
+    popup.classList.remove("open");
+    popup.innerHTML = "";
+    return;
+  }
+  if (slashSelectedIndex >= list.length) slashSelectedIndex = 0;
+  popup.innerHTML = "";
+  list.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "slash-item" + (idx === slashSelectedIndex ? " selected" : "");
+    row.innerHTML = `<span class="slash-cmd">${item.cmd}</span><span class="slash-desc">${item.desc}</span>`;
+    row.onclick = () => applySlashChoice(item.cmd);
+    popup.appendChild(row);
+  });
+  popup.classList.add("open");
+}
+
+async function applySlashChoice(cmd) {
+  const input = document.getElementById("promptInput");
+  document.getElementById("slashPopup").classList.remove("open");
+  if (cmd === "/settings") { input.value = ""; openSettingsModal("ui"); return; }
+  if (cmd === "/clear") {
+    input.value = "";
+    const chat = getActiveChat();
+    if (chat) {
+      chat.messages = [];
+      chat.title = "new session";
+      chat.hasUntrustedWeb = false;
+      renderChatList();
+      renderTerminal();
+      await persistChat(chat);
+    }
+    return;
+  }
+  if (cmd === "/export") { input.value = ""; await exportCurrentChat(); return; }
+  if (cmd === "/memory") {
+    input.value = "";
+    const res = await fetch("/api/memory", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+    const data = await res.json();
+    appendEntryDOM({ role: "assistant", content: data.text ? `**MEMORY.md:**\n\n${data.text}` : "Память пуста.", meta: "memory" });
+    return;
+  }
+  input.value = cmd + " ";
+  input.focus();
+}
+
+async function exportCurrentChat() {
+  const chat = getActiveChat();
+  if (!chat || !chat.messages.length) return;
+  const res = await fetch("/api/export", {
+    method: "POST",
+    headers: apiHeaders(),
+    body: JSON.stringify({ chat })
+  });
+  const data = await res.json();
+  if (data.ok) setHint("Сохранено: " + data.path);
+}
+
+async function streamSingleModel({ prov, model, apiMessages, signal, onReasoning, onContent, onError }) {
+  const s = appState.settings || {};
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: apiHeaders(),
+    signal,
+    body: JSON.stringify({
+      base_url: prov.base_url,
+      api_key: prov.api_key,
+      model,
+      messages: apiMessages,
+      temperature: getTempValue(),
+      reasoning_level: s.reasoning_level || "medium"
+    })
+  });
+
+  if (!res.ok || !res.body) {
+    const errBody = await res.text().catch(() => `HTTP ${res.status}`);
+    onError(errBody || `HTTP ${res.status}`);
+    return;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+
+  const processEventBlock = (block) => {
+    for (const rawLine of block.split("\n")) {
+      if (!rawLine.startsWith("data: ")) continue;
+      try {
+        const payload = JSON.parse(rawLine.slice(6));
+        if (payload.error) {
+          onError(payload.error);
+          return true;
+        }
+        if (payload.reasoning) onReasoning(payload.reasoning);
+        if (payload.content) onContent(payload.content);
+      } catch (e) {}
+    }
+    return false;
+  };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) {
+      buffer += decoder.decode();
+      if (buffer.trim()) processEventBlock(buffer.replace(/\r\n/g, "\n"));
+      break;
+    }
+    buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, "\n");
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop() || "";
+    for (const block of blocks) {
+      if (processEventBlock(block)) return;
+    }
+  }
+}
+
+async function runBattleArena(chat, memText) {
+  const s = appState.settings || {};
+  const activeProv = getActiveProvider();
+  const rawList = s.battle_fighters && s.battle_fighters.length ? s.battle_fighters : [];
+  const fighters = [];
+  rawList.forEach(entry => {
+    const [pid, mid] = entry.split("::");
+    const p = appState.providers.find(x => x.id === pid);
+    if (p && mid) {
+      fighters.push({ prov: p, model: mid, shortModel: mid.split("/").pop(), provName: p.name });
+    }
+  });
+  if (fighters.length < 2 && activeProv) {
+    (activeProv.models || []).slice(0, 3).forEach(m => {
+      fighters.push({ prov: activeProv, model: m, shortModel: m.split("/").pop(), provName: activeProv.name });
+    });
+  }
+
+  const liveWrap = appendEntryDOM({ role: "assistant", content: "" }, true);
+  const bodyEl = liveWrap.querySelector(".md-body");
+  const dotEl = liveWrap.querySelector(".bullet-dot");
+  const cookedEl = liveWrap.querySelector(".cooked-line");
+  const startTime = performance.now();
+  abortController = new AbortController();
+
+  const baseMessages = [{ role: "system", content: buildSystemPrompt(memText, true) }];
+  chat.messages.forEach(m => {
+    if (m.role !== "tool_feedback" && !m.error && m.content) {
+      baseMessages.push({ role: m.role, content: m.content });
+    }
+  });
+
+  const battleState = {
+    fighters: fighters.map(f => ({
+      shortModel: f.shortModel,
+      provName: f.provName,
+      content: "",
+      reasoning: "",
+      error: "",
+      meta: "⏳..."
+    })),
+    judgeText: "",
+    judgeModel: activeProv.selected_model.split("/").pop(),
+    winnerIndex: -1
+  };
+
+  const renderLive = () => {
+    bodyEl.innerHTML = renderBattleHTML(battleState, chat.messages.length);
+    document.getElementById("terminalScroll").scrollTop = document.getElementById("terminalScroll").scrollHeight;
+  };
+  renderLive();
+
+  await Promise.all(fighters.map(async (f, idx) => {
+    const fStart = performance.now();
+    try {
+      await streamSingleModel({
+        prov: f.prov,
+        model: f.model,
+        apiMessages: baseMessages,
+        signal: abortController.signal,
+        onReasoning: c => { battleState.fighters[idx].reasoning += c; renderLive(); },
+        onContent: c => { battleState.fighters[idx].content += c; renderLive(); },
+        onError: err => { battleState.fighters[idx].error = err; battleState.fighters[idx].meta = "err"; renderLive(); }
+      });
+      if (!battleState.fighters[idx].error) {
+        battleState.fighters[idx].meta = `✓ ${((performance.now() - fStart) / 1000).toFixed(1)}s`;
+        renderLive();
+      }
+    } catch (e) {
+      battleState.fighters[idx].error = e.message;
+      battleState.fighters[idx].meta = "stop";
+      renderLive();
+    }
+  }));
+
+  const valid = battleState.fighters.filter(f => f.content && !f.error);
+  if (s.battle_judge && valid.length >= 1 && !abortController.signal.aborted) {
+    const lastQ = chat.messages[chat.messages.length - 1].content;
+    const dump = battleState.fighters.map((f, i) => `Боец #${i + 1} (${f.shortModel}):\n${f.error || f.content}`).join("\n\n");
+    try {
+      await streamSingleModel({
+        prov: activeProv,
+        model: activeProv.selected_model,
+        signal: abortController.signal,
+        apiMessages: [
+          { role: "system", content: "Ты — Судья в Битве ИИ. Сравни ответы, назови лучшего и дай итоговый верный ответ на русском." },
+          { role: "user", content: `Вопрос:\n${lastQ}\n\nОтветы:\n${dump}` }
+        ],
+        onReasoning: () => {},
+        onContent: c => { battleState.judgeText += c; renderLive(); },
+        onError: err => { battleState.judgeText = "Ошибка судьи: " + err; renderLive(); }
+      });
+    } catch (e) {}
+  }
+
+  dotEl.classList.remove("pulse");
+  const metaLine = `Battle ${Math.max(1, Math.round((performance.now() - startTime) / 1000))}s · done ${nowHHMM()}`;
+  if (s.enable_tok_stats !== false) {
+    cookedEl.innerHTML = `<span class="cooked-star">*</span> <span>${metaLine}</span>`;
+  }
+  chat.messages.push({
+    role: "assistant",
+    content: battleState.judgeText || (valid[0] ? valid[0].content : ""),
+    battle: battleState,
+    meta: metaLine
+  });
+  await persistChat(chat);
+  playDoneChime(false);
+}
+
+function pruneOldImagesInChat(chat) {
+  chat.messages.forEach(m => {
+    if (m.role === "user" && m.images && m.images.length > 0) m.images = [];
+    if (m.role === "tool_feedback" && m.images && m.images.length > 0) m.images = [];
+    if (m.toolAction && m.toolAction.screenshot_url) delete m.toolAction.screenshot_url;
+    if (Array.isArray(m.toolActions)) {
+      m.toolActions.forEach(ta => {
+        if (ta && ta.screenshot_url) delete ta.screenshot_url;
+      });
+    }
+  });
+}
+
+async function sendMessage() {
+  const input = document.getElementById("promptInput");
+  document.getElementById("slashPopup").classList.remove("open");
+  let text = input.value.trim();
+  const imagesToSend = [...pendingImages];
+  if (!text && imagesToSend.length === 0) return;
+
+  resetIdleTimer();
+  const s = appState.settings || {};
+
+  if (s.enable_slash !== false && text.startsWith("/")) {
+    const parts = text.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const rest = parts.slice(1).join(" ").trim();
+    if (cmd === "/settings") { input.value = ""; openSettingsModal("ui"); return; }
+    if (cmd === "/clear") { input.value = ""; await applySlashChoice("/clear"); return; }
+    if (cmd === "/export") { input.value = ""; await exportCurrentChat(); return; }
+    if (cmd === "/memory" && s.enable_memory !== false) { input.value = ""; await applySlashChoice("/memory"); return; }
+    if (cmd === "/sys") {
+      text = "Проверь нагрузку CPU, GPU, ОЗУ и диски и выведи топ-5 процессов.";
+    } else if (cmd === "/index" && s.enable_smart_index !== false) {
+      const iRes = await fetch("/api/index_search", {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({ folder: getProjectsDir(), query: rest })
+      });
+      const iData = await iRes.json();
+      input.value = "";
+      appendEntryDOM({ role: "assistant", content: iData.output || "Готово", meta: "index" });
+      return;
+    } else if (cmd === "/screen" && s.enable_screenshot !== false) {
+      const sRes = await fetch("/api/screenshot", { method: "POST", headers: apiHeaders() });
+      const sData = await sRes.json();
+      if (sData.ok && sData.image) {
+        imagesToSend.push(sData.image);
+        text = rest || "Что на экране?";
+      } else {
+        setHint("Ошибка скриншота");
+        return;
+      }
+    } else if (cmd === "/circle" && s.enable_circle_search !== false) {
+      input.value = "";
+      await triggerCircleSearch(rest || "Что выделено на экране? Объясни или помоги с этим.");
+      return;
+    } else {
+      const customCmd = getAllSlashCommands().find(c => c.cmd === cmd && c.template);
+      if (customCmd) {
+        text = customCmd.template.includes("$ARGUMENTS")
+          ? customCmd.template.replace(/\$ARGUMENTS/g, rest)
+          : (rest ? `${customCmd.template}\n\nЗапрос пользователя:\n${rest}` : customCmd.template);
+      }
+    }
+  }
+
+  if (s.enable_clipboard_tag !== false && /@clip\b/i.test(text)) {
+    try {
+      const cRes = await fetch("/api/clipboard", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+      const cData = await cRes.json();
+      text = text.replace(/@clip\b/gi, `\n\`\`\`\n${cData.text || "(пусто)"}\n\`\`\`\n`);
+    } catch (e) {}
+  }
+
+  if (/@folder\s+([^\s]+)/i.test(text)) {
+    const m = text.match(/@folder\s+([^\s]+)/i);
+    if (m) {
+      const fRes = await fetch("/api/folder", {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({ path: m[1] })
+      });
+      const fData = await fRes.json();
+      text = text.replace(m[0], `\n\`\`\`\n${fData.tree || ""}\n\`\`\`\n`);
+    }
+  }
+
+  const prov = getActiveProvider();
+  if (!prov || !prov.base_url) {
+    openApiModal();
+    return;
+  }
+
+  const chat = getActiveChat();
+  if (!chat.messages.length) {
+    chat.title = text.slice(0, 30) + (text.length > 30 ? "…" : "");
+    renderChatList();
+  }
+
+  pruneOldImagesInChat(chat);
+
+  const userMsg = { role: "user", content: text || "Опиши изображение", images: imagesToSend };
+  chat.messages.push(userMsg);
+  input.value = "";
+  input.style.height = "23px";
+  pendingImages = [];
+  renderPendingImages();
+  appendEntryDOM(userMsg);
+  setRunningUI(true);
+
+  let memText = "";
+  if (s.enable_memory !== false) {
+    try {
+      const mr = await fetch("/api/memory", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+      memText = (await mr.json()).text || "";
+    } catch (e) {}
+  }
+
+  if (s.enable_battle && s.battle_active) {
+    try {
+      await runBattleArena(chat, memText);
+    } finally {
+      setRunningUI(false);
+    }
+    return;
+  }
+
+  const swarmStages = (s.enable_swarm && s.swarm_active)
+    ? [
+        { role: "architect", label: "🐝 Этап 1/3 · Архитектор", directive: "Сейчас этап АРХИТЕКТОРА: составь краткий и точный план реализации и проверки для задачи пользователя." },
+        { role: "coder", label: "🐝 Этап 2/3 · Кодер", directive: "Сейчас этап КОДЕРА: выполни составленный план и создай/обнови нужный код через инструменты." },
+        { role: "tester", label: "🐝 Этап 3/3 · Тестировщик", directive: "Сейчас этап ТЕСТИРОВЩИКА: проверь результат выполнения и дай финальный отчёт пользователю." }
+      ]
+    : [{ role: "", label: "", directive: "" }];
+
+  let aborted = false;
+
+  for (const stage of swarmStages) {
+    if (aborted) break;
+
+    let stageFailed = false;
+    let autoNudgeCount = 0;
+    const MAX_STEPS = 10;
+
+    for (let step = 0; step < MAX_STEPS; step++) {
+      const liveWrap = appendEntryDOM({ role: "assistant", content: "", swarmLabel: stage.label }, true);
+      const bodyEl = liveWrap.querySelector(".md-body");
+      const thinkingSlot = liveWrap.querySelector(".thinking-slot");
+      const toolSlot = liveWrap.querySelector(".tool-slot");
+      const dotEl = liveWrap.querySelector(".bullet-dot");
+      const cookedEl = liveWrap.querySelector(".cooked-line");
+
+      const startTime = performance.now();
+      abortController = new AbortController();
+      let fullContent = "";
+      let fullReasoning = "";
+      let errorText = "";
+
+      const apiMessages = [{ role: "system", content: buildSystemPrompt(memText, false, stage.role) }];
+      chat.messages.forEach(m => {
+        if (m.role === "user" && m.images && m.images.length > 0) {
+          const parts = [{ type: "text", text: m.content }];
+          m.images.forEach(url => parts.push({ type: "image_url", image_url: { url } }));
+          apiMessages.push({ role: "user", content: parts });
+        } else if (m.role === "tool_feedback") {
+          if (m.images && m.images.length > 0) {
+            const parts = [{ type: "text", text: m.content }];
+            m.images.forEach(url => parts.push({ type: "image_url", image_url: { url } }));
+            apiMessages.push({ role: "user", content: parts });
+          } else {
+            apiMessages.push({ role: "user", content: m.content });
+          }
+        } else if (!m.error && (m.rawContent || m.content)) {
+          apiMessages.push({ role: m.role, content: m.rawContent || m.content });
+        }
+      });
+
+      if (stage.directive) {
+        apiMessages.push({ role: "user", content: `[Системная директива роя] ${stage.directive}` });
+      }
+
+      try {
+        await streamSingleModel({
+          prov,
+          model: prov.selected_model,
+          apiMessages,
+          signal: abortController.signal,
+          onReasoning: c => {
+            fullReasoning += c;
+            const preEl = thinkingSlot.querySelector("pre");
+            if (preEl) {
+              preEl.textContent = fullReasoning;
+            } else {
+              thinkingSlot.innerHTML = `<details class="thinking-box" open><summary>${buildThinkingSummaryHTML(true)}</summary><pre>${escapeHtml(fullReasoning)}</pre></details>`;
+            }
+          },
+          onContent: c => {
+            fullContent += c;
+            if (fullContent.includes("```")) setMascotState("coding");
+            const vis = stripIncompleteToolTag(fullContent);
+            bodyEl.innerHTML = vis ? formatMarkdown(vis) : "";
+          },
+          onError: err => {
+            errorText = err;
+            bodyEl.innerHTML = `<div class="error-banner">${escapeHtml(err)}</div>`;
+            setMascotState("error");
+          }
+        });
+      } catch (err) {
+        aborted = true;
+        errorText = err.name === "AbortError" ? "Прервано" : err.message;
+        if (!fullContent) bodyEl.innerHTML = `<div class="error-banner">${escapeHtml(errorText)}</div>`;
+      } finally {
+        dotEl.classList.remove("pulse");
+        if (!fullReasoning.trim()) {
+          thinkingSlot.innerHTML = "";
+        } else {
+          thinkingSlot.querySelectorAll(".mini-kasper-dancer").forEach(el => el.classList.add("paused"));
+        }
+      }
+
+      const elapsedSec = Math.max(0.2, (performance.now() - startTime) / 1000);
+      const approxTokens = Math.max(1, Math.round((fullContent.length + fullReasoning.length) / 3.5));
+      const metaLine = `Cooked for ${Math.max(1, Math.round(elapsedSec))}s · ~${approxTokens} tok (${Math.round(approxTokens / elapsedSec)} tok/s) · done ${nowHHMM()}`;
+      if (s.enable_tok_stats !== false) {
+        cookedEl.innerHTML = `<span class="cooked-star">*</span> <span>${escapeHtml(metaLine)}</span>`;
+      }
+
+      const { cleanText, toolCalls } = extractToolCalls(fullContent);
+      bodyEl.innerHTML = cleanText
+        ? formatMarkdown(cleanText)
+        : (errorText ? `<div class="error-banner">${escapeHtml(errorText)}</div>` : "");
+
+      const assistantRecord = {
+        role: "assistant",
+        content: cleanText,
+        rawContent: fullContent,
+        reasoning: fullReasoning,
+        swarmLabel: stage.label || "",
+        error: cleanText ? "" : errorText,
+        meta: metaLine
+      };
+
+      if (!toolCalls.length || appState.access_mode === "chat" || aborted || errorText) {
+        if (cleanText || fullReasoning || errorText) {
+          chat.messages.push(assistantRecord);
+          await persistChat(chat);
+        }
+
+        const emptyAfterThinking = !cleanText.trim() && fullReasoning.trim().length > 0;
+        const promiseWithoutAction =
+          cleanText.length > 0 &&
+          cleanText.length < 240 &&
+          !cleanText.includes("```") &&
+          /(сейчас проверю|проверю папку|проверим содержимое|создаю файл|записываю файл|выполню команду|прочитаю файл|сделаю скриншот|запускаю команду)/i.test(cleanText);
+
+        if (
+          !toolCalls.length &&
+          appState.access_mode !== "chat" &&
+          !aborted &&
+          !errorText &&
+          autoNudgeCount < 2 &&
+          (emptyAfterThinking || promiseWithoutAction)
+        ) {
+          autoNudgeCount += 1;
+          chat.messages.push({
+            role: "tool_feedback",
+            content: "Ты остановился до завершения действия и не вызвал инструмент. Вызови нужный инструмент или заверши ответ прямо сейчас."
+          });
+          continue;
+        }
+
+        if (errorText && !cleanText) stageFailed = true;
+        break;
+      }
+
+      setMascotState("pcwork");
+      const toolActions = toolCalls.map(tc => ({
+        tool: tc.tool,
+        args: tc.args,
+        status: ((appState.access_mode === "ask") || Boolean(chat.hasUntrustedWeb)) ? "ask" : "running",
+        output: ""
+      }));
+      assistantRecord.toolActions = toolActions;
+      toolSlot.innerHTML = renderToolActionsListHTML(toolActions);
+
+      const feedbackEntries = [];
+      for (let tIdx = 0; tIdx < toolActions.length; tIdx++) {
+        const toolAction = toolActions[tIdx];
+        const mustAsk = (appState.access_mode === "ask") || Boolean(chat.hasUntrustedWeb);
+        if (mustAsk) {
+          toolAction.status = "ask";
+          toolSlot.innerHTML = renderToolActionsListHTML(toolActions);
+          const allowed = await askUserPermission();
+          if (!allowed) {
+            toolAction.status = "denied";
+            toolAction.output = "Отклонено пользователем.";
+            toolSlot.innerHTML = renderToolActionsListHTML(toolActions);
+            feedbackEntries.push({
+              role: "tool_feedback",
+              content: `<tool_result tool="${toolAction.tool}" status="denied">Отклонено пользователем.</tool_result>`
+            });
+            continue;
+          }
+        }
+
+        toolAction.status = "running";
+        toolSlot.innerHTML = renderToolActionsListHTML(toolActions);
+        let feedbackImages = [];
+        try {
+          const execRes = await fetch("/api/exec", {
+            method: "POST",
+            headers: apiHeaders(),
+            body: JSON.stringify({ tool: toolAction.tool, args: toolAction.args })
+          });
+          const execData = await execRes.json();
+          toolAction.status = execData.ok ? "ok" : "err";
+          toolAction.output = execData.output || "";
+          if (execData.from_web) chat.hasUntrustedWeb = true;
+          if (execData.backup_path) toolAction.backup_path = execData.backup_path;
+          if (execData.image_data_url) {
+            toolAction.screenshot_url = execData.image_data_url;
+            feedbackImages.push(execData.image_data_url);
+          }
+        } catch (e) {
+          toolAction.status = "err";
+          toolAction.output = e.message;
+        }
+
+        toolSlot.innerHTML = renderToolActionsListHTML(toolActions);
+        feedbackEntries.push({
+          role: "tool_feedback",
+          content: `<tool_result tool="${toolAction.tool}" status="${toolAction.status}">\n${toolAction.output}\n</tool_result>`,
+          images: feedbackImages
+        });
+      }
+
+      chat.messages.push(assistantRecord);
+      feedbackEntries.forEach(fe => chat.messages.push(fe));
+      await persistChat(chat);
+    }
+    if (stageFailed) break;
+  }
+
+
+  setRunningUI(false);
+  playDoneChime(false);
+}
+
+const promptInput = document.getElementById("promptInput");
+promptInput.addEventListener("input", function () {
+  resetIdleTimer();
+  this.style.height = "23px";
+  this.style.height = Math.min(this.scrollHeight, 190) + "px";
+  renderSlashPopup();
+});
+
+promptInput.addEventListener("keydown", function (e) {
+  resetIdleTimer();
+  const slashList = getFilteredSlash(this.value);
+  if (slashList.length > 0) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      slashSelectedIndex = (slashSelectedIndex + 1) % slashList.length;
+      renderSlashPopup();
+      return;
+    }
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      slashSelectedIndex = (slashSelectedIndex - 1 + slashList.length) % slashList.length;
+      renderSlashPopup();
+      return;
+    }
+    if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
+      e.preventDefault();
+      applySlashChoice(slashList[slashSelectedIndex].cmd);
+      return;
+    }
+  }
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (!isGenerating) sendMessage();
+  } else if (e.key === "Tab" && e.shiftKey) {
+    e.preventDefault();
+    cycleAccessMode();
+  }
+});
+
+promptInput.addEventListener("paste", async function (e) {
+  const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+  const imgs = [];
+  for (const it of items) {
+    if (it.type.startsWith("image/")) imgs.push(it.getAsFile());
+  }
+  if (imgs.length) {
+    e.preventDefault();
+    await handleFiles(imgs);
+  }
+});
+
+const zoomStyleEl = document.createElement("style");
+document.head.appendChild(zoomStyleEl);
+
+function applyMascotZoom(scale) {
+  const wrap = document.getElementById("mascotWrap");
+  if (!wrap) return;
+  const mascotPx = Math.round(64 * scale);
+  wrap.style.width = mascotPx + "px";
+  wrap.style.height = mascotPx + "px";
+}
+
+function applyChatZoom(size) {
+  chatFontSize = Math.min(26, Math.max(10, Math.round(size * 10) / 10));
+  const scale = Number((chatFontSize / 13.5).toFixed(3));
+  const codeSize = Math.max(9, Math.round((chatFontSize - 1) * 10) / 10);
+  document.documentElement.style.setProperty("--zoom-scale", scale);
+  zoomStyleEl.textContent = `#terminalScroll, #promptInput { font-size: ${chatFontSize}px !important; } .code-block pre, .md-body code, .tool-cmd { font-size: ${codeSize}px !important; }`;
+  applyMascotZoom(scale);
+  localStorage.setItem("kasper_font_size", chatFontSize);
+}
+applyChatZoom(chatFontSize);
+
+document.addEventListener("wheel", (e) => {
+  if (e.ctrlKey) {
+    e.preventDefault();
+    applyChatZoom(chatFontSize + (e.deltaY < 0 ? 1 : -1));
+  }
+}, { passive: false });
+
+document.addEventListener("keydown", (e) => {
+  resetIdleTimer();
+
+  if (e.key === "Escape") {
+    if (document.activeElement && document.activeElement.id === "cfg_circle_hotkey") return;
+    toggleTopMenu(false);
+    const lb = document.getElementById("lightbox");
+    if (lb.classList.contains("open")) { lb.classList.remove("open"); return; }
+    const setMod = document.getElementById("settingsModal");
+    if (setMod.classList.contains("open")) { closeSettingsModal(); return; }
+  }
+
+  if (pendingPermissionResolver) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      resolvePermission(true);
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      resolvePermission(false);
+      return;
+    }
+  }
+
+  if (!e.ctrlKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "b") {
+    e.preventDefault();
+    toggleSidebar();
+  } else if (e.key === "=" || e.key === "+") {
+    e.preventDefault();
+    applyChatZoom(chatFontSize + 1);
+  } else if (e.key === "-") {
+    e.preventDefault();
+    applyChatZoom(chatFontSize - 1);
+  } else if (e.key === "0") {
+    e.preventDefault();
+    applyChatZoom(13.5);
+  }
+});
+
+async function refreshPluginsList() {
+  try {
+    const res = await fetch("/api/plugins", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+    if (!res.ok) return;
+    const data = await res.json();
+    installedPlugins = Array.isArray(data.plugins) ? data.plugins : [];
+    renderPluginsManager();
+    updateTopPills();
+  } catch (e) {}
+}
+
+function renderPluginsManager() {
+  const box = document.getElementById("pluginsManagerList");
+  const statusEl = document.getElementById("pluginsStatusText");
+  if (!box) return;
+  const masterOn = !(appState.settings && appState.settings.enable_plugins === false);
+  const activeCnt = installedPlugins.filter(p => p.enabled).length;
+  if (statusEl) {
+    statusEl.textContent = installedPlugins.length
+      ? `Установлено: ${installedPlugins.length} · Включено: ${masterOn ? activeCnt : 0}`
+      : "Пока нет установленных плагинов";
+  }
+  box.innerHTML = "";
+  if (!installedPlugins.length) {
+    box.innerHTML = `<div style="padding:12px; border:1px dashed var(--border); border-radius:6px; color:var(--text-muted); font-size:11.5px; text-align:center;">Скачай плагин Claude Code с GitHub (.zip / SKILL.md / .mcp.json) или .py и перетащи его в рамку выше.</div>`;
+    return;
+  }
+  installedPlugins.forEach(pl => {
+    const isOn = masterOn && !!pl.enabled;
+    const card = document.createElement("div");
+    card.className = "plugin-card" + (isOn ? "" : " disabled");
+
+    const badgeCls = pl.kind === "mcp" ? "mcp" : (pl.kind === "python" ? "python" : "");
+    const badgeTxt = pl.badge || "Claude";
+
+    const info = document.createElement("div");
+    info.className = "plugin-card-info";
+    info.innerHTML = `<div class="plugin-card-title"><span class="plugin-kind-badge ${badgeCls}">${escapeHtml(badgeTxt)}</span><span>${escapeHtml(pl.title)}</span><span class="plugin-card-file">(${escapeHtml(pl.filename)})</span></div><div class="plugin-card-desc">${escapeHtml(pl.description)}</div>`;
+
+    const actions = document.createElement("div");
+    actions.className = "plugin-card-actions";
+
+    const sw = document.createElement("label");
+    sw.className = "switch";
+    sw.title = isOn ? "Выключить плагин" : "Включить плагин";
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = !!pl.enabled;
+    chk.disabled = !masterOn;
+    chk.onchange = () => toggleSinglePlugin(pl.id, chk.checked);
+    const sl = document.createElement("span");
+    sl.className = "slider";
+    sw.appendChild(chk);
+    sw.appendChild(sl);
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "plugin-del-btn";
+    delBtn.textContent = "✕";
+    delBtn.title = "Удалить плагин";
+    delBtn.onclick = () => deleteInstalledPlugin(pl.id, pl.title);
+
+    actions.appendChild(sw);
+    actions.appendChild(delBtn);
+    card.appendChild(info);
+    card.appendChild(actions);
+    box.appendChild(card);
+  });
+}
+
+async function onMasterPluginsToggle(checked) {
+  appState.settings.enable_plugins = !!checked;
+  renderPluginsManager();
+  updateTopPills();
+  await persistState();
+}
+
+async function toggleSinglePlugin(pluginId, enabled) {
+  const disabled = new Set(Array.isArray(appState.settings.disabled_plugins) ? appState.settings.disabled_plugins : []);
+  if (enabled) disabled.delete(pluginId);
+  else disabled.add(pluginId);
+  appState.settings.disabled_plugins = Array.from(disabled);
+  installedPlugins.forEach(p => {
+    if (p.id === pluginId) p.enabled = enabled;
+  });
+  renderPluginsManager();
+  updateTopPills();
+  await persistState();
+}
+
+async function deleteInstalledPlugin(pluginId, title) {
+  if (!confirm(`Удалить плагин «${title}»?`)) return;
+  try {
+    const res = await fetch("/api/plugins/delete", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ id: pluginId })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      appState.settings.disabled_plugins = (appState.settings.disabled_plugins || []).filter(x => x !== pluginId);
+      installedPlugins = data.plugins || [];
+      renderPluginsManager();
+      updateTopPills();
+      setHint(data.message || "Плагин удалён");
+    }
+  } catch (e) {}
+}
+
+async function openPluginsFolder() {
+  try {
+    await fetch("/api/plugins/open_dir", { method: "POST", headers: apiHeaders(), body: "{}" });
+  } catch (e) {}
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Ошибка чтения файла"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePluginDropFiles(fileList) {
+  const statusEl = document.getElementById("pluginsStatusText");
+  for (const file of fileList) {
+    if (!/\.(py|zip|md|json)$/i.test(file.name)) {
+      if (statusEl) statusEl.textContent = `Пропущен ${file.name} (нужен .zip, .md, .json или .py)`;
+      continue;
+    }
+    if (statusEl) statusEl.textContent = `Установка ${file.name}...`;
+    try {
+      const b64 = await readFileAsDataUrl(file);
+      const res = await fetch("/api/plugins/upload", {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({ filename: file.name, content_b64: b64 })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        if (Array.isArray(data.installed)) {
+          const disabled = new Set(appState.settings.disabled_plugins || []);
+          data.installed.forEach(id => disabled.delete(id));
+          appState.settings.disabled_plugins = Array.from(disabled);
+        }
+        appState.settings.enable_plugins = true;
+        const masterChk = document.getElementById("cfg_enable_plugins");
+        if (masterChk) masterChk.checked = true;
+        installedPlugins = data.plugins || [];
+        renderPluginsManager();
+        updateTopPills();
+        if (statusEl) statusEl.textContent = data.message || "Плагин установлен!";
+      } else if (statusEl) {
+        statusEl.textContent = data.message || "Ошибка установки";
+      }
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "Ошибка: " + e.message;
+    }
+  }
+  const inp = document.getElementById("pluginFileInput");
+  if (inp) inp.value = "";
+}
+
+const pluginDropZone = document.getElementById("pluginDropZone");
+if (pluginDropZone) {
+  ["dragenter", "dragover"].forEach(evName => {
+    pluginDropZone.addEventListener(evName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pluginDropZone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach(evName => {
+    pluginDropZone.addEventListener(evName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pluginDropZone.classList.remove("dragover");
+    });
+  });
+  pluginDropZone.addEventListener("drop", (e) => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handlePluginDropFiles(e.dataTransfer.files);
+    }
+  });
+}
+
+function codeToHotkeyToken(code) {
+  if (!code) return "";
+  if (code.startsWith("Key") && code.length === 4) return code.slice(3).toUpperCase();
+  if (code.startsWith("Digit") && code.length === 6) return code.slice(5);
+  if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) return code;
+  const map = {
+    Space: "Space", Tab: "Tab", Enter: "Enter",
+    Insert: "Insert", Delete: "Delete", Home: "Home", End: "End",
+    PageUp: "PageUp", PageDown: "PageDown",
+    ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+    Backquote: "~", Minus: "-", Equal: "=",
+    BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+    Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/"
+  };
+  return map[code] || "";
+}
+
+const circleHotkeyInput = document.getElementById("cfg_circle_hotkey");
+if (circleHotkeyInput) {
+  circleHotkeyInput.addEventListener("keydown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+    if (e.key === "Backspace") {
+      circleHotkeyInput.value = "";
+      return;
+    }
+    const mainKey = codeToHotkeyToken(e.code);
+    if (!mainKey) return;
+    const parts = [];
+    if (e.ctrlKey) parts.push("Ctrl");
+    if (e.altKey) parts.push("Alt");
+    if (e.shiftKey) parts.push("Shift");
+    if (e.metaKey) parts.push("Win");
+    if (!parts.length && !/^F\d+$/.test(mainKey)) return;
+    parts.push(mainKey);
+    circleHotkeyInput.value = parts.join("+");
+  });
+}
+
+function resetCircleHotkeyInput() {
+  const el = document.getElementById("cfg_circle_hotkey");
+  if (el) el.value = "Ctrl+Shift+Space";
+}
+
+function clearCircleHotkeyInput() {
+  const el = document.getElementById("cfg_circle_hotkey");
+  if (el) el.value = "";
+}
+
+async function refreshCircleHotkeyStatus() {
+  const stEl = document.getElementById("circleHotkeyStatus");
+  if (!stEl) return;
+  try {
+    const res = await fetch("/api/circle_pending", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.hotkey_status) {
+      stEl.textContent = (data.hotkey_ok ? "✓ " : "⚠ ") + data.hotkey_status;
+      stEl.style.color = data.hotkey_ok ? "var(--ok)" : "var(--danger)";
+    }
+  } catch (e) {}
+}
+
+async function triggerCircleSearch(customPrompt = "") {
+  if (isGenerating) return;
+  if (appState.settings && appState.settings.enable_circle_search === false) {
+    setHint("Circle to Search отключён в настройках");
+    return;
+  }
+  setHint("Обведи нужную область на экране...");
+  try {
+    const res = await fetch("/api/circle_search", { method: "POST", headers: apiHeaders() });
+    const data = await res.json();
+    if (data.ok && data.image) {
+      pendingImages.push(data.image);
+      renderPendingImages();
+      const input = document.getElementById("promptInput");
+      if (!input.value.trim()) {
+        input.value = customPrompt || "Что выделено на экране? Объясни или помоги с этим.";
+      }
+      await sendMessage();
+    } else {
+      setHint(data.error || "Выделение отменено");
+    }
+  } catch (e) {
+    setHint("Ошибка Circle to Search: " + e.message);
+  }
+}
+
+function startCircleHotkeyPollLoop() {
+  setInterval(async () => {
+    if (isGenerating || (appState.settings && appState.settings.enable_circle_search === false)) return;
+    try {
+      const res = await fetch("/api/circle_pending", { headers: { "X-Kasper-Token": SESSION_TOKEN } });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.image) {
+        pendingImages.push(data.image);
+        renderPendingImages();
+        const input = document.getElementById("promptInput");
+        if (!input.value.trim()) {
+          input.value = "Что выделено на экране? Объясни или помоги с этим.";
+        }
+        await sendMessage();
+      }
+    } catch (e) {}
+  }, 900);
+}
+
+function getProjectsDir() {
+  return (appState.settings && appState.settings.projects_dir) || WORK_DIR;
+}
+
+async function browseProjectsDir() {
+  const inp = document.getElementById("cfg_projects_dir");
+  try {
+    const res = await fetch("/api/pick_projects_dir", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ initial_dir: inp ? inp.value : getProjectsDir() })
+    });
+    const data = await res.json();
+    if (data.ok && data.path && inp) {
+      inp.value = data.path;
+    }
+  } catch (e) {}
+}
+
+async function openProjectsDirInExplorer() {
+  const inp = document.getElementById("cfg_projects_dir");
+  try {
+    await fetch("/api/open_projects_dir", {
+      method: "POST",
+      headers: apiHeaders(),
+      body: JSON.stringify({ path: inp ? inp.value : getProjectsDir() })
+    });
+  } catch (e) {}
+}
+
+function resetProjectsDirInput() {
+  const inp = document.getElementById("cfg_projects_dir");
+  if (inp) inp.value = WORK_DIR;
+}
+
+function loadTransparentMascot(url) {
+  if (!url) return Promise.resolve(MASCOT_SRC);
+  if (_CLEAN_MASCOT_CACHE[url]) return Promise.resolve(_CLEAN_MASCOT_CACHE[url]);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const im = ctx.getImageData(0, 0, w, h);
+        const d = im.data;
+        const visited = new Uint8Array(w * h);
+        const stack = [];
+        const isBlackBg = (idx) => {
+          const p = idx * 4;
+          return d[p] < 28 && d[p + 1] < 28 && d[p + 2] < 28;
+        };
+        const push = (x, y) => {
+          if (x < 0 || y < 0 || x >= w || y >= h) return;
+          const idx = y * w + x;
+          if (!visited[idx] && isBlackBg(idx)) {
+            visited[idx] = 1;
+            stack.push(idx);
+          }
+        };
+        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+        while (stack.length) {
+          const idx = stack.pop();
+          d[idx * 4 + 3] = 0;
+          const x = idx % w;
+          const y = (idx - x) / w;
+          push(x + 1, y);
+          push(x - 1, y);
+          push(x, y + 1);
+          push(x, y - 1);
+        }
+        ctx.putImageData(im, 0, 0);
+        const dataUrl = c.toDataURL("image/png");
+        _CLEAN_MASCOT_CACHE[url] = dataUrl;
+        resolve(dataUrl);
+      } catch (e) {
+        resolve(url);
+      }
+    };
+    img.onerror = () => resolve(MASCOT_SRC);
+    img.src = url;
+  });
+}
+
+function updateMascotImages(src) {
+  ACTIVE_MASCOT_SRC = src || MASCOT_SRC;
+  const mainImg = document.getElementById("bannerMascot");
+  if (mainImg) mainImg.src = ACTIVE_MASCOT_SRC;
+  document.querySelectorAll(".mini-kasper-dancer").forEach(el => {
+    el.src = ACTIVE_MASCOT_SRC;
+  });
+}
+
+let currentVideoScale = 1.0;
+
+function fitChatBgVideo() {
+  const layer = document.getElementById("chatBgLayer");
+  const vid = document.getElementById("chatBgVideo");
+  if (!layer || !vid || !document.body.classList.contains("has-video-theme")) return;
+
+  const cw = layer.clientWidth;
+  const ch = layer.clientHeight;
+  const vw = vid.videoWidth;
+  const vh = vid.videoHeight;
+  if (!cw || !ch || !vw || !vh) return;
+
+  const coverScale = Math.max(cw / vw, ch / vh);
+  const containScale = Math.min(cw / vw, ch / vh);
+  const mismatch = coverScale / containScale;
+
+  // При обычных пропорциях окна заполняем фон полностью, а при сильном сужении/растяжении ограничиваем зум
+  const maxCropRatio = 1.35;
+  const baseScale = mismatch > maxCropRatio ? containScale * maxCropRatio : coverScale;
+  const finalScale = baseScale * currentVideoScale;
+
+  const finalW = Math.round(vw * finalScale);
+  const finalH = Math.round(vh * finalScale);
+  vid.style.width = finalW + "px";
+  vid.style.height = finalH + "px";
+  vid.classList.toggle("feathered", finalW < cw - 2 || finalH < ch - 2);
+}
+
+function onVideoScaleInput(pctVal) {
+  const pct = Math.min(150, Math.max(60, Number(pctVal) || 100));
+  currentVideoScale = pct / 100;
+  const lbl = document.getElementById("cfg_video_scale_val");
+  if (lbl) lbl.textContent = pct === 100 ? "100% (Авто)" : pct + "%";
+  fitChatBgVideo();
+}
+
+(function bindVideoResizeWatcher() {
+  const vid = document.getElementById("chatBgVideo");
+  const mainEl = document.querySelector(".main");
+  if (vid) vid.addEventListener("loadedmetadata", fitChatBgVideo);
+  window.addEventListener("resize", fitChatBgVideo);
+  if (mainEl && typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(fitChatBgVideo).observe(mainEl);
+  }
+})();
+
+async function applyUniqueTheme(themeId, dimVal = 0.55, scaleVal = null) {
+  const vid = document.getElementById("chatBgVideo");
+  const dimmer = document.getElementById("chatBgDimmer");
+  const safeDim = Math.min(0.95, Math.max(0, Number(dimVal ?? 0.55)));
+  if (scaleVal !== null && scaleVal !== undefined) {
+    currentVideoScale = Math.min(1.5, Math.max(0.6, Number(scaleVal) || 1.0));
+  }
+  if (dimmer) {
+    dimmer.style.background = `rgba(10, 10, 14, ${safeDim.toFixed(2)})`;
+  }
+  if (!themeId) {
+    document.body.classList.remove("has-video-theme");
+    if (vid) {
+      vid.pause();
+      vid.removeAttribute("data-theme");
+      vid.removeAttribute("src");
+      vid.load();
+    }
+    updateMascotImages(MASCOT_SRC);
+    return;
+  }
+  document.body.classList.add("has-video-theme");
+  const targetVideo = `/theme_media/${themeId}.mp4`;
+  if (vid && vid.getAttribute("data-theme") !== themeId) {
+    vid.setAttribute("data-theme", themeId);
+    vid.src = targetVideo;
+    vid.play().catch(() => {});
+  } else if (vid && vid.paused && !document.hidden) {
+    vid.play().catch(() => {});
+  }
+  fitChatBgVideo();
+  const cleanSprite = await loadTransparentMascot(`/theme_media/${themeId}.jpg`);
+  updateMascotImages(cleanSprite);
+}
+
+function toggleUniqueThemesPanel() {
+  const panel = document.getElementById("uniqueThemesPanel");
+  if (!panel) return;
+  panel.classList.toggle("open");
+  if (panel.classList.contains("open")) {
+    renderUniqueThemesGrid();
+  } else {
+    document.querySelectorAll("#uniqueThemesGrid video").forEach(v => v.pause());
+  }
+}
+
+function renderUniqueThemesGrid() {
+  const grid = document.getElementById("uniqueThemesGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  UNIQUE_THEMES.forEach(t => {
+    const isSelected = draftUniqueTheme === t.id;
+    const card = document.createElement("div");
+    card.className = "utheme-card" + (isSelected ? " active" : "");
+    const rawThumb = t.id ? `/theme_media/${t.id}.jpg` : MASCOT_SRC;
+    const badgeHtml = isSelected ? `<span style="font-size:10px; color:var(--cyan);">●</span>` : "";
+    const rightPreview = t.id
+      ? `<video class="utheme-media-vid" src="/theme_media/${t.id}.mp4" autoplay loop muted playsinline preload="metadata" onerror="this.style.display='none'"></video>`
+      : `<div class="utheme-default-art"></div>`;
+
+    card.innerHTML =
+      `<div class="utheme-left">` +
+        `<img class="utheme-thumb" src="${rawThumb}" alt="${escapeHtml(t.title)}" />` +
+        `<div class="utheme-info">` +
+          `<div class="utheme-title">${escapeHtml(t.title)} ${badgeHtml}</div>` +
+          `<div class="utheme-sub">${escapeHtml(t.sub)}</div>` +
+        `</div>` +
+      `</div>` +
+      `<div class="utheme-media-box">${rightPreview}<div class="utheme-media-fade"></div></div>`;
+
+    const imgEl = card.querySelector(".utheme-thumb");
+    if (t.id) {
+      loadTransparentMascot(rawThumb).then(clean => { imgEl.src = clean; });
+    }
+    card.onclick = () => {
+      draftUniqueTheme = t.id;
+      if (t.palette) {
+        const palSel = document.getElementById("cfg_theme");
+        if (palSel) palSel.value = t.palette;
+        applyTheme(t.palette);
+      }
+      const dim = Number(document.getElementById("cfg_video_dim").value) / 100;
+      const sc = Number(document.getElementById("cfg_video_scale").value) / 100;
+      applyUniqueTheme(t.id, dim, sc);
+      renderUniqueThemesGrid();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function onVideoDimInput(pctVal) {
+  const pct = Math.min(95, Math.max(0, Number(pctVal) || 0));
+  const lbl = document.getElementById("cfg_video_dim_val");
+  if (lbl) lbl.textContent = pct + "%";
+  const dimmer = document.getElementById("chatBgDimmer");
+  if (dimmer) dimmer.style.background = `rgba(10, 10, 14, ${(pct / 100).toFixed(2)})`;
+}
+
+async function openThemesFolder() {
+  try {
+    await fetch("/api/themes/open_dir", { method: "POST", headers: apiHeaders(), body: "{}" });
+  } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  const vid = document.getElementById("chatBgVideo");
+  if (!vid || !document.body.classList.contains("has-video-theme")) return;
+  if (document.hidden) vid.pause();
+  else vid.play().catch(() => {});
+});
+
+init();
+</script>
+</body>
+</html>
