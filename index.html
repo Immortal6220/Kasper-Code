@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kasper Code</title>
+<link rel="icon" type="image/png" href="__MASCOT_DATA_URI__" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" />
+<link rel="stylesheet" href="/ui/styles.css" />
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-top">
+    <button class="new-chat-btn" data-action="new-chat"><span>+</span> New session</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="chatSearch" class="search-input" placeholder="Поиск по чатам..." data-input="chat-search" />
+  </div>
+  <div class="chat-list" id="chatList"></div>
+  <div class="side-footer">
+    <button class="api-manage-btn" data-action="open-settings" data-tab="brain">
+      <span><i class="status-dot no" id="keyDot"></i>⚙ Настройки</span>
+    </button>
+  </div>
+</aside>
+
+<div class="workspace">
+  <main class="main">
+    <div class="chat-bg-layer" id="chatBgLayer">
+      <video class="chat-bg-video" id="chatBgVideo" autoplay loop muted playsinline></video>
+      <div class="chat-bg-dimmer" id="chatBgDimmer"></div>
+    </div>
+    <header class="topbar">
+      <div class="top-left">
+        <button class="term-btn" title="История чатов (Ctrl+B)" data-action="toggle-sidebar">≡</button>
+        <span class="pill-tag">API:</span>
+        <select id="providerSelect" class="term-select" data-change="provider"></select>
+        <span class="pill-tag">MODEL:</span>
+        <select id="modelSelect" class="term-select" data-change="model"></select>
+        <button class="term-btn" title="Добавить модель вручную" data-action="add-custom-model">+</button>
+        <button class="term-btn" title="Загрузить модели с сервера" data-action="fetch-models">↻</button>
+      </div>
+      <div class="top-right">
+        <div id="reasoningControlWrap" class="reasoning-slider-wrap" title="Глубина размышления ИИ">
+          <span>🧠</span>
+          <input type="range" id="reasoningSlider" min="0" max="3" step="1" value="2" data-input="reasoning-slider" data-change="reasoning-slider" />
+          <span id="reasoningValLabel" class="reasoning-val">Сред</span>
+        </div>
+
+        <div class="top-menu-wrap" id="topMenuWrap">
+          <button class="term-btn" id="topMenuBtn" title="Функции и режимы" data-action="toggle-top-menu">☰</button>
+          <div class="top-dropdown" id="topDropdown">
+            <button id="profileMenuItem" class="menu-drop-item active-ok" data-action="cycle-profile">💬 Критерий: Повседнев</button>
+            <button id="swarmMenuItem" class="menu-drop-item" data-action="toggle-swarm">🐝 Рой агентов: ВЫКЛ</button>
+            <button id="battleMenuItem" class="menu-drop-item" data-action="toggle-battle">⚔️ Битва ИИ: ВЫКЛ</button>
+            <button id="canvasMenuItem" class="menu-drop-item" data-action="toggle-canvas-menu">🖼 Живой холст (Canvas)</button>
+            <div class="menu-drop-sep" id="menuModesSep"></div>
+            <button class="menu-drop-item" data-action="menu-settings" data-tab="plugins"><span>🧩 Плагины</span><span id="pluginsMenuBadge" style="font-size:10.5px; color:var(--cyan); font-weight:700;"></span></button>
+            <button class="menu-drop-item" data-action="menu-settings" data-tab="ui">🎨 Темы и Шрифты</button>
+            <button class="menu-drop-item" data-action="menu-settings" data-tab="api">🔑 API и Ключи</button>
+            <button class="menu-drop-item" data-action="menu-settings" data-tab="brain">⚙ Настройки функций</button>
+            <button class="menu-drop-item" title="Компактное окно поверх всех (чат и маскот)" data-action="menu-mini-on">🪟 Мини-окно поверх всех</button>
+            <button class="menu-drop-item" title="Свернуть в трей (работает в фоне)" data-action="menu-hide-tray">▾ Свернуть в трей</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="terminal-scroll" id="terminalScroll"></section>
+
+    <div class="prompt-dock">
+      <div class="macro-bar" id="macroBar"></div>
+      <div class="slash-popup" id="slashPopup"></div>
+      <div class="prompt-frame" id="promptFrame">
+        <div class="pending-strip" id="pendingStrip"></div>
+        <div class="prompt-row">
+          <span class="prompt-cursor">&gt;</span>
+          <textarea id="promptInput" rows="1" placeholder="Send message"></textarea>
+          <div class="dock-actions">
+            <input type="file" id="fileInput" accept="image/*" multiple style="display:none" data-change="upload-images" />
+            <button id="circleDockBtn" class="img-btn" title="Circle to Search — обвести область на экране" data-action="circle-search">⭕ Circle</button>
+            <button class="img-btn" data-action="pick-images">+ img</button>
+            <button id="runBtn" class="run-btn" data-action="run-or-stop">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="mode-bar">
+        <span class="mode-toggle ask" id="modeToggle" data-action="cycle-access-mode">▸▸ со спросом (shift+tab — переключить доступ к ПК)</span>
+        <span class="shortcut-hint" id="statusHint">/ команды · @clip · @folder · Ctrl+Wheel зум (текст + Каспер)</span>
+      </div>
+    </div>
+  </main>
+
+  <aside class="canvas-panel" id="canvasPanel">
+    <div class="canvas-resizer" id="canvasResizer" title="Потяни для изменения ширины"></div>
+    <div class="canvas-head">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <span class="canvas-title" id="canvasTitle">🖼 Live Canvas</span>
+        <div class="canvas-tabs">
+          <button type="button" class="term-btn canvas-tab-btn active" id="canvasTabPreview" data-action="canvas-tab" data-tab="preview">👁 Превью</button>
+          <button type="button" class="term-btn canvas-tab-btn" id="canvasTabCode" data-action="canvas-tab" data-tab="code">📝 Код</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="term-btn" id="canvasRunBtn" title="Применить изменения из редактора" data-action="canvas-run">▶ Запустить</button>
+        <button type="button" class="term-btn" title="Переключить экран: Десктоп / Телефон" data-action="canvas-viewport">📱</button>
+        <button type="button" class="term-btn" title="Сохранить код в папку проектов" data-action="canvas-save">💾</button>
+        <button type="button" class="term-btn" title="Очистить" data-action="canvas-clear">Очистить</button>
+        <button type="button" class="term-btn" title="Закрыть" data-action="canvas-close">✕</button>
+      </div>
+    </div>
+    <div class="canvas-stage" id="canvasStage">
+      <iframe class="canvas-frame" id="canvasFrame" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+    </div>
+    <div class="canvas-editor-wrap" id="canvasEditorWrap">
+      <textarea class="canvas-code-editor" id="canvasCodeEditor" spellcheck="false" placeholder="Вставь или отредактируй HTML / CSS / JS код и нажми «▶ Запустить»..."></textarea>
+    </div>
+    <div class="canvas-console" id="canvasConsole"></div>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚙ Настройки Каспера (наведи на пункт для пояснения)</h3>
+      <button class="term-btn" data-action="close-settings">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-nav">
+        <button class="prov-tab active" data-tab="brain" data-action="settings-tab">🧠 Функции и Режимы</button>
+        <button class="prov-tab" data-tab="plugins" data-action="settings-tab">🧩 Плагины</button>
+        <button class="prov-tab" data-tab="ui" data-action="settings-tab">🎨 Темы (19) и Шрифты (21)</button>
+        <button class="prov-tab" data-tab="pc" data-action="settings-tab">🖥 ПК и Поиск</button>
+        <button class="prov-tab" data-tab="net" data-action="settings-tab">🌐 Сеть, Трей и Офлайн</button>
+        <button class="prov-tab" data-tab="api" data-action="settings-tab">🔑 API и Ключи</button>
+      </div>
+
+      <div class="settings-content">
+      <div class="settings-pane active" id="pane_brain">
+        <div class="toggle-row" data-tip-title="🎙 Голосовой Джарвис (Push-to-Talk)" data-tip-body="Зажми комбинацию клавиш, скажи команду и отпусти.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🎙 Голосовой Джарвис (Push-to-Talk)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Зажать кнопку и сказать команду («Открой стим», «Тише», вопрос в чат)</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_jarvis_ptt" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="toggle-row" style="padding:6px 10px;" data-tip-title="🔊 Голосовое подтверждение" data-tip-body="Каспер озвучивает запуск программ и команд.">
+            <div class="toggle-info">
+              <div class="toggle-title-row"><span class="toggle-title">🔊 Озвучивать подтверждение действий</span><span class="help-badge">?</span></div>
+              <div class="toggle-short">Голосовой ответ Windows при выполнении быстрых команд</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="cfg_jarvis_tts" /><span class="slider"></span></label>
+          </div>
+          <div class="field-group">
+            <label>Кнопка удержания (кликни и нажми клавиши или боковую кнопку мыши):</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="cfg_jarvis_ptt_hotkey" class="field-input" style="flex:1; cursor:pointer; color:var(--cyan); font-weight:700;" readonly placeholder="Нажми комбинацию (Ctrl+Space или Mouse4)..." />
+              <button type="button" class="term-btn" data-action="reset-jarvis-hotkey">По умолч.</button>
+              <button type="button" class="term-btn" data-action="clear-jarvis-hotkey">Очистить</button>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row" data-tip-title="🧠 Ползунок глубины размышления" data-tip-body="Плавный выбор глубины рассуждений модели: Выкл, Мин, Сред, Макс.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🧠 Глубина размышления: <strong id="cfg_reasoning_val" style="color:var(--cyan);">Сред</strong></span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Перетащи ползунок: Выкл / Мин / Сред / Макс</div>
+          </div>
+          <input type="range" id="cfg_reasoning_slider" min="0" max="3" step="1" value="2" style="width:130px; accent-color:var(--accent); cursor:pointer;" data-input="reasoning-slider" />
+        </div>
+
+        <div class="toggle-row" data-tip-title="Показывать ползунок размышления в верхней панели" data-tip-body="Если выключить, ползунок убирается из шапки интерфейса.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Ползунок размышлений в шапке</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Скрывает или показывает ползунок мышления сверху</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_reasoning_level" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🐝 Рой агентов (Архитектор + Кодер + Тестировщик)" data-tip-body="Если включено — появляется в меню «☰» и запускает 3 этапа: план, код и проверка. Если выключено — убирается из меню и отключается.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🐝 Рой агентов в меню «☰»</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Этапы планирования, написания кода и тестирования</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_swarm" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🖼 Живой холст предпросмотра (Live Canvas)" data-tip-body="Если включено — появляется в меню «☰» и на блоках HTML/JS/SVG. Если выключено — скрывается и закрывается.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🖼 Живой холст (Live Canvas)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Боковая панель рендера HTML/JS/SVG и кнопка в коде</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_canvas" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="⚔️ Битва ИИ (Совет нейросетей)" data-tip-body="Если включено — появляется в меню «☰» и запускает выбранные модели параллельно. Если выключено — убирается из меню и выключается.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">⚔️ Битва ИИ в меню «☰»</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Параллельный запуск моделей и вердикт Судьи</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_battle" /><span class="slider"></span></label>
+        </div>
+
+        <div class="sub-box">
+          <div class="toggle-row" style="padding:6px 10px;" data-tip-title="⚖️ Судья в Битве ИИ" data-tip-body="Главная модель анализирует ответы всех бойцов и выводит итоговый вердикт.">
+            <div class="toggle-info">
+              <div class="toggle-title-row"><span class="toggle-title">⚖️ Судья подводит итог битвы</span><span class="help-badge">?</span></div>
+              <div class="toggle-short">Автоматический разбор и выбор лучшего ответа</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="cfg_battle_judge" /><span class="slider"></span></label>
+          </div>
+          <div class="field-group">
+            <label>Участники битвы (отметь 2–4 модели):</label>
+            <div class="fighters-checklist" id="fightersChecklist"></div>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="💬 / 💻 Критерий: Повседнев или Код" data-tip-body="Если включено — пункт переключения доступен в меню «☰». Если выключено — убирается из меню и сбрасывается на Повседнев.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">💬 / 💻 Критерий «Повседнев / Код» в «☰»</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Переключение стиля ответов в выпадающем меню</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_profile_switch" /><span class="slider"></span></label>
+        </div>
+
+        <div class="field-group">
+          <label>Температура генерации (0.0 — 1.5)</label>
+          <input type="number" step="0.1" min="0" max="1.5" id="cfg_temperature" class="field-input" />
+        </div>
+
+        <div class="toggle-row" data-tip-title="Долгая память (MEMORY.md)" data-tip-body="Если выключить — убирает инструмент save_memory и перестаёт подставлять MEMORY.md в чат.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Долгая память (MEMORY.md)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Запоминает факты между разными сессиями</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_memory" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Встроенный запуск Python-блоков" data-tip-body="Если выключить — убирает кнопку «▶ Запустить» у блоков кода на Python в чате.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Запуск Python из чата</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Кнопка запуска Python прямо в блоке кода</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_code_runner" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Чтение ZIP, DOCX, XLSX и PDF" data-tip-body="Если выключить — убирает инструмент read_doc из арсенала агента.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Чтение документов и архивов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Разбор содержимого офисных файлов и архивов</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_doc_reader" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Теги @clip и @folder" data-tip-body="Если выключить — @clip больше не подставляет буфер обмена в сообщение.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Тег буфера обмена (@clip)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Подстановка текста из буфера обмена по @clip</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_clipboard_tag" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Размышления ИИ на русском" data-tip-body="Просит рассуждающие модели вести блок Thinking… на русском языке.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Размышления на русском</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Внутренние рассуждения модели на русском</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_ru_thinking" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_ui">
+        <div class="toggle-row" data-tip-title="✨ Уникальные темы с видео-фоном и модельками" data-tip-body="Меняет анимированный фон чата и скин маскота Каспера: Хэллоуин, Ночной лес или Новый год.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">✨ Уникальные темы (видео-фон + скин Каспера)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Живой фон чата, смена модельки и настройка затемнения</div>
+          </div>
+          <button type="button" class="btn-primary" data-action="toggle-unique-themes">✨ Уникальные темы</button>
+        </div>
+
+        <div class="unique-themes-panel" id="uniqueThemesPanel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:12px; font-weight:700; color:var(--cyan);">Выбери уникальную тему:</span>
+            <button type="button" class="term-btn" data-action="open-themes-dir">📂 Папка тем</button>
+          </div>
+          <div class="unique-themes-grid" id="uniqueThemesGrid"></div>
+          <div class="field-group" style="margin-top:2px;">
+            <label>🌑 Затемнение видео на фоне чата: <strong id="cfg_video_dim_val" style="color:var(--cyan);">55%</strong></label>
+            <input type="range" id="cfg_video_dim" min="0" max="95" step="1" value="55" style="width:100%; accent-color:var(--accent); cursor:pointer;" data-input="video-dim" />
+          </div>
+          <div class="field-group">
+            <label>🔍 Масштаб видео: <strong id="cfg_video_scale_val" style="color:var(--cyan);">100% (Авто)</strong></label>
+            <input type="range" id="cfg_video_scale" min="60" max="150" step="5" value="100" style="width:100%; accent-color:var(--accent); cursor:pointer;" data-input="video-scale" />
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Цветовая тема (19 палитр)" data-tip-body="Мгновенный предпросмотр цветовой схемы терминала при выборе из списка.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🎨 Цветовая тема (19 вариантов)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Палитра окна, подсветки и терминала</div>
+          </div>
+          <select id="cfg_theme" class="field-select" data-change="theme-preview">
+            <option value="amber">1. Claude Amber (Классика)</option>
+            <option value="matrix">2. Matrix Green (Хакер)</option>
+            <option value="dracula">3. Dracula Purple (Фиолетовая)</option>
+            <option value="oled">4. OLED Pitch Black (Чёрный)</option>
+            <option value="cyberpunk">5. Cyberpunk 2077 (Неон)</option>
+            <option value="nord">6. Nord Frost (Арктика)</option>
+            <option value="monokai">7. Monokai Pro (Лайм/Оранж)</option>
+            <option value="tokyo">8. Tokyo Night (Индиго)</option>
+            <option value="gruvbox">9. Gruvbox Dark (Ретро)</option>
+            <option value="solarized">10. Solarized Dark (Изумруд)</option>
+            <option value="synthwave">11. Synthwave '84 (Ретровейв)</option>
+            <option value="catppuccin">12. Catppuccin Mocha (Пастель)</option>
+            <option value="crimson">13. Crimson Obsidian (Рубин)</option>
+            <option value="arctic">14. Deep Arctic Blue (Синяя)</option>
+            <option value="royal">15. Royal Gold &amp; Violet (Золото)</option>
+            <option value="forest">16. Forest Moss (Лесной изумруд)</option>
+            <option value="ocean">17. Ocean Abyss (Глубокий океан)</option>
+            <option value="crt">18. Retro CRT Amber (Старый монитор)</option>
+            <option value="paper">19. Light Paper (Светлая)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Шрифт интерфейса и кода (21 шрифт)" data-tip-body="Выбор шрифта для всего терминала и редактора кода. Масштабируется вместе с Каспером через Ctrl + Колёсико.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🔤 Шрифт интерфейса (21 вариант)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Моноширинные и системные шрифты</div>
+          </div>
+          <select id="cfg_font_family" class="field-select" data-change="font-family-preview">
+            <option value="'Cascadia Code', 'JetBrains Mono', monospace">1. Cascadia Code</option>
+            <option value="'JetBrains Mono', 'Cascadia Code', monospace">2. JetBrains Mono</option>
+            <option value="'Fira Code', 'Consolas', monospace">3. Fira Code</option>
+            <option value="'Consolas', 'Courier New', monospace">4. Consolas (Windows)</option>
+            <option value="'Courier New', Courier, monospace">5. Courier New (Машинка)</option>
+            <option value="'Lucida Console', Monaco, monospace">6. Lucida Console</option>
+            <option value="'Source Code Pro', monospace">7. Source Code Pro</option>
+            <option value="'IBM Plex Mono', monospace">8. IBM Plex Mono</option>
+            <option value="'Hack', monospace">9. Hack</option>
+            <option value="'Victor Mono', monospace">10. Victor Mono</option>
+            <option value="'Space Mono', monospace">11. Space Mono</option>
+            <option value="'Roboto Mono', monospace">12. Roboto Mono</option>
+            <option value="'Ubuntu Mono', monospace">13. Ubuntu Mono</option>
+            <option value="'SF Mono', 'Menlo', monospace">14. SF Mono / Menlo</option>
+            <option value="'Inconsolata', monospace">15. Inconsolata</option>
+            <option value="'DejaVu Sans Mono', monospace">16. DejaVu Sans Mono</option>
+            <option value="'Anonymous Pro', monospace">17. Anonymous Pro</option>
+            <option value="'Segoe UI', system-ui, sans-serif">18. Segoe UI (Без засечек)</option>
+            <option value="'Verdana', Geneva, sans-serif">19. Verdana (Крупный)</option>
+            <option value="'Comic Sans MS', 'Chalkboard SE', cursive">20. Comic Sans (Игровой)</option>
+            <option value="'Montserrat', 'Segoe UI', sans-serif">21. Montserrat (Геометрический)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Толщина (начертание) шрифта" data-tip-body="Регулирует насыщенность текста в чате, блоках кода и поле ввода от тонкого (300) до жирного (700).">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🅱 Толщина шрифта: <strong id="cfg_font_weight_val" style="color:var(--cyan);">Обычный (400)</strong></span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Тонкий (300) · Обычный (400) · Средний (500) · Полужирный (600) · Жирный (700)</div>
+          </div>
+          <input type="range" id="cfg_font_weight" min="300" max="700" step="100" value="400" style="width:130px; accent-color:var(--accent); cursor:pointer;" data-input="font-weight" />
+        </div>
+
+        <div class="toggle-row" data-tip-title="Живые эмоции и танцы маскота" data-tip-body="Если выключить — убирает танцующего мини-Каспера у Thinking и отключает эмоции маскота.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">👾 Живые эмоции, моргание и танцы Каспера</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Анимации главного и мини-маскота</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_emotions" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Счётчик скорости (tok/s)" data-tip-body="Если выключить — убирает строку с токенами и tok/s под ответами.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Счётчик скорости (tok/s)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Метрики скорости ответа модели</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_tok_stats" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Меню слэш-команд (/)" data-tip-body="Если выключить — отключает подсказки и выполнение /-команд.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Слэш-команды (/)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Автодополнение и выполнение команд по «/»</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_slash" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Панель макросов" data-tip-body="Если выключить — полностью скрывает панель кнопок макросов над полем ввода.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Панель быстрых макросов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Кнопки частых команд над строкой ввода</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_macros" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="8-битный сигнал завершения" data-tip-body="Звуковое оповещение по завершении ответа.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Звук завершения</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Сигнал окончания генерации</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_sound" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_pc">
+        <div class="sub-box">
+          <div class="field-group">
+            <label>📁 Папка проектов Каспера (внутри неё создаётся отдельная папка под каждый проект):</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="cfg_projects_dir" class="field-input" style="flex:1; color:var(--cyan);" placeholder="Путь к папке для проектов..." />
+              <button type="button" class="term-btn" data-action="browse-projects-dir">📂 Выбрать...</button>
+              <button type="button" class="term-btn" data-action="open-projects-dir">Открыть</button>
+              <button type="button" class="term-btn" data-action="reset-projects-dir">По умолч.</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Локальный поиск по файлам (SQLite FTS5)" data-tip-body="Если выключить — убирает инструмент search_index и команду /index.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Локальный поисковый индекс (FTS5)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Инкрементальный поиск по коду, конфигам и заметкам</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_smart_index" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Авто-скриншот экрана" data-tip-body="Если выключить — убирает инструмент screenshot и команду /screen.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Авто-скриншот экрана</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Захват экрана для визуального анализа</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_screenshot" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="⭕ Circle to Search (обводка области экрана)" data-tip-body="Замораживает экран и позволяет обвести любой объект мышью по глобальной комбинации клавиш — работает даже если Каспер свёрнут в трей.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">⭕ Circle to Search (обводка области)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Выделение фрагмента экрана мышью и мгновенный разбор</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_circle_search" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Комбинация клавиш (кликни в поле и нажми нужное сочетание):</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="cfg_circle_hotkey" class="field-input" style="flex:1; cursor:pointer; color:var(--cyan); font-weight:700;" readonly placeholder="Нажми комбинацию (например Ctrl+Shift+Space)..." />
+              <button type="button" class="term-btn" data-action="reset-circle-hotkey">По умолч.</button>
+              <button type="button" class="term-btn" data-action="clear-circle-hotkey">Очистить</button>
+            </div>
+            <span id="circleHotkeyStatus" style="font-size:11px; color:var(--text-dim);"></span>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🪟 Мини-окно поверх всех (Чат + Маскот)" data-tip-body="По глобальной комбинации клавиш сворачивает интерфейс в компактное окно поверх всех программ, оставляя только чат и маскота.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🪟 Мини-окно поверх всех (Чат + Маскот)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Компактный режим поверх других окон по горячей клавише</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_mini_mode" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Комбинация клавиш мини-окна (кликни в поле и нажми сочетание):</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="cfg_mini_hotkey" class="field-input" style="flex:1; cursor:pointer; color:var(--cyan); font-weight:700;" readonly placeholder="Нажми комбинацию (например Ctrl+Shift+M)..." />
+              <button type="button" class="term-btn" data-action="reset-mini-hotkey">По умолч.</button>
+              <button type="button" class="term-btn" data-action="clear-mini-hotkey">Очистить</button>
+            </div>
+            <span id="miniHotkeyStatus" style="font-size:11px; color:var(--text-dim);"></span>
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Управление мышью и клавиатурой" data-tip-body="Если выключить — убирает инструмент gui_input из списка доступных агенту.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">GUI-управление мышью и клавиатурой</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Действия мыши и клавиатуры в окнах Windows</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_gui_control" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Авто-бэкап и кнопка «↩ Откатить»" data-tip-body="Если выключить — убирает кнопку отката у изменений файлов и отключает откат.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Авто-бэкап и откат файлов</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Безопасное восстановление предыдущей версии файла</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_backups" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Наблюдатель за буфером обмена" data-tip-body="Если выключить — перестаёт проверять буфер обмена на ошибки.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Наблюдатель буфера обмена</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Подсказка при копировании текста ошибки</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_clipboard_watcher" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_plugins">
+        <div class="toggle-row" data-tip-title="Общий выключатель плагинов и MCP" data-tip-body="Если выключить — все плагины Claude Code, MCP-серверы и Python-модули отключаются разом.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🧩 Включить плагины (Claude / MCP / Python)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Разрешить Касперу использовать установленные плагины</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_plugins" data-change="master-plugins-toggle" /><span class="slider"></span></label>
+        </div>
+
+        <input type="file" id="pluginFileInput" accept=".zip,.md,.json,.py" multiple style="display:none" data-change="upload-plugins" />
+        <div class="plugin-dropzone" id="pluginDropZone" data-action="pick-plugins">
+          <div class="plugin-dropzone-icon">📥</div>
+          <div class="plugin-dropzone-title">Перетащите сюда файл плагина</div>
+          <div class="plugin-dropzone-sub">Поддерживаются .zip с GitHub, SKILL.md, .mcp.json и .py</div>
+          <span class="plugin-dropzone-btn">📂 Выбрать файл с ПК</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span id="pluginsStatusText" style="font-size:11.5px; color:var(--text-dim);">Установленные плагины:</span>
+          <div style="display:flex; gap:6px;">
+            <button class="term-btn" data-action="open-plugins-dir">📂 Папка</button>
+            <button class="term-btn" data-action="refresh-plugins">↻ Обновить</button>
+          </div>
+        </div>
+
+        <div id="pluginsManagerList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="settings-pane" id="pane_net">
+        <div class="toggle-row" data-tip-title="Сворачивать в системный трей при закрытии" data-tip-body="При нажатии на крестик окно прячется в трей Windows, продолжая выполнять задачи и слушать Telegram-мост.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">📌 Работать и сворачиваться в трей</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Закрытие окна скрывает программу в трей Windows</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_minimize_to_tray" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="🛡 Обход блокировок РФ (IPv4 + Прокси / Relay)" data-tip-body="При включении использует только IPv4 для внешних хостов, сам ищет локальный прокси (Happ / v2rayN / Nekoray) и при наличии ссылки пускает NVIDIA NIM через ретранслятор.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">🛡 Обход блокировок РФ (без системного VPN)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">IPv4, автопоиск локального прокси и ретранслятор NVIDIA</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_smart_bypass" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Ссылка ретранслятора Cloudflare Worker (необязательно)</label>
+            <input type="text" id="cfg_nim_relay_url" class="field-input" placeholder="https://kasper-nim.твой-ник.workers.dev/v1" />
+          </div>
+          <div class="field-group">
+            <label>Локальный HTTP-прокси вручную (необязательно, по умолч. автопоиск)</label>
+            <input type="text" id="cfg_proxy_url" class="field-input" placeholder="http://127.0.0.1:10808" />
+          </div>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Выход в интернет (fetch_url)" data-tip-body="Если выключить — убирает инструмент fetch_url из списка доступных агенту.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Выход в интернет (fetch_url)</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Безопасное чтение сайтов и документации</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_web" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" data-tip-title="Telegram-мост" data-tip-body="Удалённые команды и скриншоты через Telegram с проверкой ID и белого списка инструментов.">
+          <div class="toggle-info">
+            <div class="toggle-title-row"><span class="toggle-title">Telegram-мост</span><span class="help-badge">?</span></div>
+            <div class="toggle-short">Управление с телефона по белому списку команд</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg_enable_telegram" /><span class="slider"></span></label>
+        </div>
+        <div class="sub-box">
+          <div class="field-group">
+            <label>Bot Token</label>
+            <input type="password" id="cfg_tg_token" class="field-input" placeholder="123456789:AAH..." />
+          </div>
+          <div class="field-group">
+            <label>Разрешённый Chat / User ID</label>
+            <input type="text" id="cfg_tg_chat_id" class="field-input" placeholder="987654321" />
+          </div>
+          <span id="tgBridgeStatus" style="font-size:11px; color:var(--text-dim);"></span>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="pane_api">
+        <div class="provider-tabs" id="modalProviderTabs"></div>
+        <div class="field-group">
+          <label>Название провайдера</label>
+          <input type="text" id="editProvName" class="field-input" />
+        </div>
+        <div class="field-group">
+          <label>Base URL (без /chat/completions)</label>
+          <input type="text" id="editProvUrl" class="field-input" placeholder="https://api.example.com/v1" />
+        </div>
+        <div class="field-group">
+          <label>API Key</label>
+          <input type="password" id="editProvKey" class="field-input" />
+        </div>
+        <div class="field-group">
+          <label>Модели (по одной на строку)</label>
+          <textarea id="editProvModels" class="field-textarea"></textarea>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:4px;">
+          <button class="btn-danger" data-action="delete-provider">Удалить провайдера</button>
+          <button class="btn-primary" data-action="save-provider">Сохранить API</button>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="term-btn" data-action="test-sound">♪ Тест звука</button>
+      <div style="display:flex; gap:8px;">
+        <button class="term-btn" data-action="close-settings">Отмена</button>
+        <button class="btn-primary" data-action="save-settings">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rich-tooltip" id="richTooltip">
+  <div class="rich-tooltip-head" id="richTooltipTitle"></div>
+  <div class="rich-tooltip-body" id="richTooltipBody"></div>
+</div>
+
+<div class="lightbox" id="lightbox" data-action="close-lightbox">
+  <img id="lightboxImg" src="" alt="Preview" />
+</div>
+
+<script nonce="__CSP_NONCE__">
+window.__KASPER_BOOT__ = __KASPER_BOOT_JSON__;
+</script>
+<script type="module" src="/ui/app.js"></script>
+</body>
+</html>
